@@ -8,7 +8,7 @@ Tawt buys CAISO day-ahead power prices, hashprice, weather and grid news through
 
 ## Proof of a real purchase
 
-- Run id: `9c56e785-d59c-4a27-b4cd-e2a67450cc4d`
+- Run id: `6e37ba7b-f058-4bee-ad3d-2a6ac7215567`
 - Paid calls: 27
 - Payment rows (receipts): 28
 - Signal hashes: 27
@@ -21,17 +21,17 @@ Tawt buys CAISO day-ahead power prices, hashprice, weather and grid news through
 First three receipt hashes:
 
 ```
-0x991f786fd2a6681dbbbd31ff765d0f44e1dc4c0256f8fc196c3f0019c1ff2f1d
-0x4ab06dd6ddd90312d3acb130c8693a97364fc409417b14ceb4eec59fc8738a45
-0x3fe2d7cb4472361e707ef4c6e1bcc9b59a94a7937051adf8b4dd2af14d5ebd79
+0xdd337ae839300400149a016bd2eaaccd73bf4c33b9f4edce925bb5fca3d9a5e9
+0x59f38d2ebd43ba6663e2188647a1667c6d8f3c521b42773142af63dc9f581528
+0x60a77e77833194e461331ffff4c6358f3fd9d061b615306bfbf4e7d5bf17d2cd
 ```
 
 First three signal hashes:
 
 ```
-0xea28d08c75eb88dbdb023510de1d7d44956bdfc5634c67ef8b62e035d843a4c7
-0x47768310b6a835cb8144b8da39596d2a9b78bffe26804101dcc075b6e36a5091
-0x4cac9bc1ac8176eed4ae4269b2ea0e0e290dd576f7a89836374ab5552563b025
+0xb44fca643c43da02a90b4e886aa52df4f16794b3a8395fd8d280c1f777a030e5
+0x9cdd07663a63f964b4883826f7251c6d65ab1f420d8655332b6220f05a9b78ef
+0x5b53d8614c9dd8eb004ea1192866143367896eae1dd3f8284ee6ddafca17aa61
 ```
 
 Any signal hash verifies at `https://devnode.telegraphprotocol.com/engine/v1/signal/<hash>`. The in-app Verify button proxies that endpoint and shows the raw response unedited.

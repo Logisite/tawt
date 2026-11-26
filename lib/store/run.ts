@@ -19,3 +19,7 @@ export function getRunByClientRunId(clientRunId: string): Run | undefined {
 export function countRuns(): number {
   return runs.size;
 }
+
+export function allRuns(): Run[] {
+  return [...runs.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import MarginChart from "@/components/MarginChart";
 import { DEFAULT_SITE } from "@/lib/engine/config";
 import type { PlannedCall, Quote, Run, SiteConfig, Zone } from "@/lib/engine/types";
 
@@ -213,15 +214,12 @@ export default function Console() {
               <CardTitle className="text-sm font-normal text-muted-foreground">24-hour schedule · Pacific time · {priced} of 24 quoted</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex h-32 items-end gap-[2px]">
-                {(run?.hours ?? emptyHours).map((hour) => {
-                  const height = Math.min(100, Math.max(4, Math.abs(hour.marginUsd ?? 0) * 4 + 4));
-                  return (
-                    <div key={hour.hour} className="flex h-full flex-1 flex-col justify-end" title={`${String(hour.hour).padStart(2, "0")}:00 · LMP ${money(hour.lmpUsdPerMwh)} · margin ${money(hour.marginUsd)}`}>
-                      <div className={`w-full ${cellClass[hour.verdict] ?? "cell-none"}`} style={{ height: `${height}%` }} />
-                    </div>
-                  );
-                })}
+              <MarginChart hours={run?.hours ?? []} />
+              <div className="mt-1 flex flex-wrap gap-4 text-xs text-muted-foreground">
+                <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-emerald-600" />RUN · power below break-even</span>
+                <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-red-600" />CURTAIL · above break-even</span>
+                <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-amber-600" />THIN · isolated spike</span>
+                <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-slate-700" />NO QUOTE</span>
               </div>
               <div className="mt-2 grid gap-[2px]" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}>
                 {(run?.hours ?? emptyHours).map((hour) => (
@@ -256,12 +254,17 @@ export default function Console() {
             <div className="max-h-[520px] overflow-auto text-xs">
               {quotes.length === 0 && <p className="text-muted-foreground">No calls bought yet.</p>}
               {quotes.map((quote) => (
-                <button key={quote.id} className="block w-full border-b py-2 text-left hover:bg-accent" onClick={() => setSelected(quote)}>
-                  <span className="text-muted-foreground">{quote.hour !== null ? `${String(quote.hour).padStart(2, "0")}:00` : quote.kind}</span>{" "}
-                  <span>{quote.value?.lmp_usd_per_mwh != null ? `${money(quote.value.lmp_usd_per_mwh as number)}/MWh` : quote.kind}</span>{" "}
-                  <span className="text-muted-foreground">{quote.minerId ?? "—"}</span>{" "}
-                  <span>{money(quote.costUsd)}</span>{" "}
-                  <Badge variant={quote.status === "ok" ? "secondary" : "destructive"}>{quote.status}</Badge>
+                <button
+                  key={quote.id}
+                  className="grid w-full grid-cols-[52px_1fr_58px_44px_10px] items-center gap-2 border-b py-2 text-left font-mono tabular-nums hover:bg-accent"
+                  onClick={() => setSelected(quote)}
+                  title={`${quote.intent} · ${quote.signalHash ?? "no signal"} · ${quote.error ?? "ok"}`}
+                >
+                  <span className="text-muted-foreground">{quote.hour !== null ? `${String(quote.hour).padStart(2, "0")}:00` : quote.kind.slice(0, 5)}</span>
+                  <span className="truncate">{quote.value?.lmp_usd_per_mwh != null ? `$${(quote.value.lmp_usd_per_mwh as number).toFixed(2)}/MWh` : quote.kind}</span>
+                  <span className="truncate text-muted-foreground">{quote.minerId ?? "—"}</span>
+                  <span className="text-right">{money(quote.costUsd)}</span>
+                  <span className={`h-2 w-2 rounded-full ${quote.status === "ok" ? "bg-emerald-500" : quote.status === "skipped" ? "bg-slate-500" : "bg-red-500"}`} />
                 </button>
               ))}
             </div>

@@ -78,7 +78,6 @@ export type PlannedCall = {
   kind: QuoteKind;
   intent: string;
   params: Record<string, unknown>;
-  pinnedMinerId: string | null;
   hour: number | null;
   capUsd: number;
 };

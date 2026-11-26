@@ -2,7 +2,6 @@ import { fromZonedTime } from "date-fns-tz";
 import type { PlannedCall, SiteConfig } from "./types";
 
 export const MIN_BUDGET = 0.05;
-export const LMP_MINER_IDS = ["714107", "714106", "93140"];
 
 export function operatingDayStartUtc(day: string): Date {
   return fromZonedTime(`${day}T00:00:00`, "America/Los_Angeles");
@@ -46,7 +45,6 @@ export function planPurchases(
       kind: "hashprice",
       intent: "MINING_HASHPRICE_VERIFY_GENERAL",
       params: { block_height: blockHeight },
-      pinnedMinerId: null,
       hour: null,
       capUsd: 0.02,
     },
@@ -55,7 +53,6 @@ export function planPurchases(
       kind: "weather",
       intent: "WEATHER_FORECAST_GENERAL",
       params: { location: site.city, window_hours: 24 },
-      pinnedMinerId: null,
       hour: null,
       capUsd: 0.01,
     },
@@ -64,7 +61,6 @@ export function planPurchases(
       kind: "news",
       intent: "NEWS_SEARCH_GENERAL",
       params: { query: `CAISO ${site.zone} power price curtailment` },
-      pinnedMinerId: null,
       hour: null,
       capUsd: 0.01,
     },
@@ -77,7 +73,6 @@ export function planPurchases(
           kind: "fx",
           intent: "CRYPTO_PRICE_USD",
           params: { symbol: "BTC" },
-          pinnedMinerId: null,
           hour: null,
           capUsd: 0.01,
         },
@@ -107,7 +102,6 @@ export function planPurchases(
     kind: "lmp" as const,
     intent: "GRID_POWER_PRICE_GENERAL",
     params: { node_or_zone: site.zone, interval_start: hourStartUtc(site.operatingDay, h) },
-    pinnedMinerId: LMP_MINER_IDS[0],
     hour: h,
     capUsd: 0.01,
   }));

@@ -1,6 +1,6 @@
 import { ask, askMiner, TelegraphError } from "../telegraph/client";
 import { parseReply } from "../telegraph/parse";
-import { LMP_MINER_IDS } from "./planner";
+import { resolveLmpMiners } from "../telegraph/miners";
 import type { PlannedCall, Quote, QuoteStatus } from "./types";
 
 export type ExecOptions = {
@@ -39,7 +39,7 @@ export async function executePlan(calls: PlannedCall[], options: ExecOptions): P
   let halt = false;
 
   async function attempt(call: PlannedCall, minerId: string | null): Promise<Quote> {
-    for (let pass = 0; pass < 2; pass += 1) {
+    for (let pass = 0; pass < 3; pass += 1) {
       try {
         const raw = minerId
           ? await askMiner(minerId, call.intent, call.params)
@@ -64,8 +64,11 @@ export async function executePlan(calls: PlannedCall[], options: ExecOptions): P
           return emptyQuote(call, "failed", `HTTP ${error.status}: ${message}`, minerId);
         }
         // A transport error means no response and therefore no settlement.
-        // One retry is safe; never retry a call that may have been billed.
-        if (pass === 0 && !halt) continue;
+        // Retries are safe here; never retry a call that may have been billed.
+        if (pass < 2 && !halt) {
+          await new Promise((resolve) => setTimeout(resolve, 300 * (pass + 1)));
+          continue;
+        }
         const cause = error instanceof Error ? (error as Error & { cause?: { code?: string; message?: string } }).cause : undefined;
         const detail = cause ? `${cause.code ?? "cause"}: ${cause.message ?? ""}` : "";
         return emptyQuote(call, "unknown", `${error instanceof Error ? error.message : String(error)}${detail ? ` (${detail})` : ""}`, minerId);
@@ -88,8 +91,23 @@ export async function executePlan(calls: PlannedCall[], options: ExecOptions): P
       }
       reserved += call.capUsd;
 
-      if (call.pinnedMinerId) {
-        for (const minerId of LMP_MINER_IDS) {
+      if (call.kind === "lmp") {
+        let minerIds: string[];
+        try {
+          minerIds = await resolveLmpMiners(String(call.params.node_or_zone));
+        } catch (error) {
+          const quote = emptyQuote(call, "failed", `miner registry unavailable: ${error instanceof Error ? error.message : String(error)}`);
+          quotes.push(quote);
+          options.onQuote?.(quote, spent);
+          continue;
+        }
+        if (minerIds.length === 0) {
+          const quote = emptyQuote(call, "failed", `no active CAISO day-ahead miner serves ${call.params.node_or_zone}`);
+          quotes.push(quote);
+          options.onQuote?.(quote, spent);
+          continue;
+        }
+        for (const minerId of minerIds) {
           const quote = await attempt(call, minerId);
           quotes.push(quote);
           options.onQuote?.(quote, spent);

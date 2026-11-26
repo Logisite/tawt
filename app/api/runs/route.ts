@@ -2,7 +2,7 @@ import { z } from "zod";
 import { buildRun } from "@/lib/engine";
 import { siteSchema } from "@/lib/engine/config";
 import type { RunEvent } from "@/lib/engine/types";
-import { getRunByClientRunId, saveRun } from "@/lib/store/run";
+import { allRuns, getRunByClientRunId, saveRun } from "@/lib/store/run";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +12,10 @@ const bodySchema = z.object({
   site: siteSchema,
   clientRunId: z.string().uuid(),
 });
+
+export async function GET() {
+  return Response.json(allRuns());
+}
 
 export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
