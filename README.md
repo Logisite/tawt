@@ -36,6 +36,10 @@ First three signal hashes:
 
 Any signal hash verifies at `https://devnode.telegraphprotocol.com/engine/v1/signal/<hash>`. The in-app Verify button proxies that endpoint and shows the raw response unedited.
 
+## Demo
+
+`demo-90s.webm` is a 90-second recording of a live purchase, the finished schedule, and one signal hash verified against the devnode.
+
 ## Run locally
 
 ```
