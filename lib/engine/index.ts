@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { ask, blockTipHeight } from "../telegraph/client";
 import { parseReply } from "../telegraph/parse";
-import { assignVerdicts, breakEvenLmp, marginForHour, revenuePerHour, round2, savingsUsd } from "./math";
+import { allocateVerdicts, breakEvenLmp, marginForHour, revenuePerHour, round2, savingsUsd } from "./math";
+import { deriveLeaseRate } from "./lease";
 import { executePlan } from "./execute";
 import { hourStartUtc, planPurchases } from "./planner";
 import type { HourDecision, Quote, Run, RunEvent, SiteConfig } from "./types";
@@ -15,6 +16,7 @@ function makeQuote(kind: Quote["kind"], intent: string, id: string): Quote {
     hour: null,
     status: "failed",
     value: null,
+    raw: null,
     minerId: null,
     costUsd: 0,
     durationMs: null,
@@ -41,6 +43,8 @@ export async function buildRun(
       createdAt,
       site,
       hashpriceUsdPerPhDay: null,
+      leaseUsdPerMwHour: null,
+      leaseSource: null,
       hours: [],
       savingsUsd: 0,
       annualisedUsd: 0,
@@ -77,6 +81,16 @@ export async function buildRun(
     : null;
   const notes: string[] = [];
 
+  const leaseQuote = quotes.find((q) => q.kind === "lease" && q.status === "ok");
+  const derivedLease = leaseQuote?.raw ? deriveLeaseRate(leaseQuote.raw) : { rate: null, source: null };
+  const leaseRate = derivedLease.rate;
+  const leaseSource = derivedLease.source;
+  notes.push(
+    leaseRate !== null && leaseSource
+      ? `AI lease comparable: ${leaseSource} → $${leaseRate}/MW-hour, derived from a bought WebSearch answer.`
+      : "AI lease comparable unavailable; allocation falls back to mine-or-curtail.",
+  );
+
   if (hashpriceUsd === null) {
     const sats = hashQuote?.value?.hashprice_sats_per_ph_day;
     if (typeof sats === "number" && sats > 0) {
@@ -87,6 +101,7 @@ export async function buildRun(
           ...makeQuote("fx", "CRYPTO_PRICE_USD", "fx"),
           status: parsed.status,
           value: parsed.value,
+          raw: raw as Record<string, unknown>,
           costUsd: parsed.costUsd,
           signalHash: parsed.signalHash,
           payments: parsed.payments,
@@ -113,6 +128,8 @@ export async function buildRun(
       createdAt,
       site,
       hashpriceUsdPerPhDay: null,
+      leaseUsdPerMwHour: null,
+      leaseSource: null,
       hours: [],
       savingsUsd: 0,
       annualisedUsd: 0,
@@ -142,13 +159,14 @@ export async function buildRun(
       : null;
     return { hour, lmpUsdPerMwh: lmp, quoteId: quote?.id ?? null };
   });
-  const verdicts = assignVerdicts(rows, be);
+  const verdicts = allocateVerdicts(rows, be, leaseRate);
 
   const hours: HourDecision[] = rows.map((row, i) => ({
     hour: row.hour,
     hourStartUtc: hourStartUtc(site.operatingDay, row.hour),
     hourStartLocal: `${site.operatingDay}T${String(row.hour).padStart(2, "0")}:00:00`,
     lmpUsdPerMwh: row.lmpUsdPerMwh,
+    leaseMarginUsd: row.lmpUsdPerMwh === null || leaseRate === null ? null : round2(leaseRate - row.lmpUsdPerMwh),
     revenueUsd: row.lmpUsdPerMwh === null ? null : round2(revenuePerHour(hashpriceUsd, site.phs)),
     powerCostUsd: row.lmpUsdPerMwh === null ? null : round2(row.lmpUsdPerMwh * site.mw),
     marginUsd: row.lmpUsdPerMwh === null ? null : round2(marginForHour(row.lmpUsdPerMwh, hashpriceUsd, site.phs, site.mw)),
@@ -167,6 +185,8 @@ export async function buildRun(
     createdAt,
     site,
     hashpriceUsdPerPhDay: round2(hashpriceUsd),
+    leaseUsdPerMwHour: leaseRate,
+    leaseSource: leaseSource,
     hours,
     savingsUsd: saving,
     annualisedUsd: round2(saving * 365),

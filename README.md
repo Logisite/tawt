@@ -8,30 +8,30 @@ Tawt buys CAISO day-ahead power prices, hashprice, weather and grid news through
 
 ## Proof of a real purchase
 
-- Run id: `6e37ba7b-f058-4bee-ad3d-2a6ac7215567`
-- Paid calls: 27
+- Run id: `95d51750-a3e2-415c-bcb2-e36a9519656a`
+- Paid calls: 29
 - Payment rows (receipts): 28
 - Signal hashes: 27
 - Spend: $0.28 of $0.30 escrow budget
 - Hours priced: 24 of 24
 - Verdict: CURTAIL
-- Break-even LMP: $43.75/MWh
-- Savings against the day-ahead curve: $645.83
+- Hash break-even LMP: $43.73/MWh
+- Allocation gain against hashing: $2536.23
 
 First three receipt hashes:
 
 ```
-0xdd337ae839300400149a016bd2eaaccd73bf4c33b9f4edce925bb5fca3d9a5e9
-0x59f38d2ebd43ba6663e2188647a1667c6d8f3c521b42773142af63dc9f581528
-0x60a77e77833194e461331ffff4c6358f3fd9d061b615306bfbf4e7d5bf17d2cd
+0xb79f05d2c1eb2c5e3fc9246ea0c2437e596e37b832312662ada94a529021380e
+0x4410b2a0fd328fcfad0736f2df2e5996e1db411d476eec1540f1070df8246a64
+0x7747696f9e642a43d5f7756e48678a0de498f701b4f77d8823054b5ba28d14ed
 ```
 
 First three signal hashes:
 
 ```
-0xb44fca643c43da02a90b4e886aa52df4f16794b3a8395fd8d280c1f777a030e5
-0x9cdd07663a63f964b4883826f7251c6d65ab1f420d8655332b6220f05a9b78ef
-0x5b53d8614c9dd8eb004ea1192866143367896eae1dd3f8284ee6ddafca17aa61
+0x3c5022a157e8454bb985f1f9a1a4ddc497f45d0197911fe5679ab5837603c1b5
+0x92a4ab0a50d4af77fef3497800a12af794dcc9c88c8a43b781dcdab4dc6553f3
+0xe7e4b74fb8d3821bbe8ef31bef2a4a39f5f3bce6f7906e1ba9940550db90b237
 ```
 
 Any signal hash verifies at `https://devnode.telegraphprotocol.com/engine/v1/signal/<hash>`. The in-app Verify button proxies that endpoint and shows the raw response unedited.

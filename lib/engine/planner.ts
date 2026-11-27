@@ -49,6 +49,17 @@ export function planPurchases(
       capUsd: 0.02,
     },
     {
+      id: "lease",
+      kind: "lease" as const,
+      intent: "WEB_SEARCH_GENERAL",
+      params: {
+        query:
+          "AI GPU compute lease rate comparable USD per MW-hour for a colocated data center, 2026, bitcoin mining alternative",
+      },
+      hour: null,
+      capUsd: 0.01,
+    },
+    {
       id: "weather",
       kind: "weather",
       intent: "WEATHER_FORECAST_GENERAL",

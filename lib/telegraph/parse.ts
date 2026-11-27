@@ -16,6 +16,7 @@ const REQUIRED: Record<QuoteKind, string[]> = {
   hashprice: ["hashprice_sats_per_ph_day", "hashprice_usd_per_ph_day"],
   weather: ["temp_max_c", "condition"],
   news: ["answer", "brief"],
+  lease: [],
   lmp: ["lmp_usd_per_mwh", "market", "currency", "interval_start"],
   fx: ["price_usd"],
 };
@@ -73,7 +74,11 @@ export function parseReply(raw: any, kind: QuoteKind): ParsedReply {
       !(field in fields) ||
       (result.field_status && result.field_status[field] && result.field_status[field] !== "ok"),
   );
-  if (missing.length > 0 && !(kind === "hashprice" && "hashprice_usd_per_ph_day" in fields)) {
+  const satsOnly =
+    kind === "hashprice" &&
+    typeof fields.hashprice_sats_per_ph_day === "number" &&
+    typeof fields.hashprice_usd_per_ph_day !== "number";
+  if (missing.length > 0 && !satsOnly) {
     return { ...base, status: "failed", error: `missing fields: ${missing.join(", ")}` };
   }
 
@@ -91,10 +96,19 @@ export function parseReply(raw: any, kind: QuoteKind): ParsedReply {
     }
   }
 
-  if (kind === "hashprice" || kind === "fx") {
-    const value = kind === "fx" ? fields.price_usd : fields.hashprice_usd_per_ph_day;
+  if (kind === "fx") {
+    const value = fields.price_usd;
     if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
       return { ...base, status: "failed", error: "no usable USD price in reply" };
+    }
+  }
+  if (kind === "hashprice") {
+    const usd = fields.hashprice_usd_per_ph_day;
+    const sats = fields.hashprice_sats_per_ph_day;
+    const usableUsd = typeof usd === "number" && Number.isFinite(usd) && usd > 0;
+    const usableSats = typeof sats === "number" && Number.isFinite(sats) && sats > 0;
+    if (!usableUsd && !usableSats) {
+      return { ...base, status: "failed", error: "no usable hashprice in reply" };
     }
   }
 

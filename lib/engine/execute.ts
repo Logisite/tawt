@@ -20,6 +20,7 @@ function emptyQuote(call: PlannedCall, status: QuoteStatus, error: string | null
     hour: call.hour,
     status,
     value: null,
+    raw: null,
     minerId,
     costUsd: 0,
     durationMs: null,
@@ -49,6 +50,7 @@ export async function executePlan(calls: PlannedCall[], options: ExecOptions): P
         return {
           ...emptyQuote(call, parsed.status, parsed.error, parsed.minerId),
           value: parsed.value,
+          raw: raw as Record<string, unknown>,
           costUsd: parsed.costUsd,
           durationMs: parsed.durationMs,
           signalHash: parsed.signalHash,

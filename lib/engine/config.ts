@@ -38,5 +38,5 @@ export const DEFAULT_SITE: SiteConfig = {
   city: "Fresno, CA",
   budgetUsd: 0.3,
   restartCostUsd: 0,
-  operatingDay: nextPacificDate(),
+  operatingDay: pacificDate(),
 };

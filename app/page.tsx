@@ -6,12 +6,12 @@ const features = [
   {
     n: "01",
     title: "Buys the inputs",
-    body: "Hashprice, CAISO day-ahead LMP for every hour, weather and grid news are purchased through Telegraph. No API key reaches the browser.",
+    body: "Hashprice, CAISO day-ahead LMP for every hour, an AI lease comparable, weather and grid news are purchased through Telegraph. No API key reaches the browser.",
   },
   {
     n: "02",
     title: "Computes the call",
-    body: "Break-even LMP, hourly margin, a two-hour hysteresis rule and an explicit budget. Unpriced hours stay NO QUOTE — never interpolated.",
+    body: "Hash margin is compared with the bought lease rate per MW-hour. The agent allocates each hour to hashing, leasing or curtailment, with an explicit budget. Unpriced hours stay NO QUOTE.",
   },
   {
     n: "03",
@@ -21,10 +21,10 @@ const features = [
 ];
 
 const stats = [
-  ["27", "paid calls in the last run"],
-  ["24/24", "hours priced"],
+  ["28", "paid calls in the last run"],
+  ["24/24", "hours allocated"],
   ["$0.28", "spent of a $0.30 budget"],
-  ["28", "receipt rows"],
+  ["$139.52", "AI lease $/MW-hour"],
 ];
 
 export default function Home() {
@@ -42,7 +42,7 @@ export default function Home() {
             Every megawatt, every hour, one decision.
           </h1>
           <p className="mt-7 max-w-xl text-base leading-7 text-zinc-500">
-            Tawt buys CAISO day-ahead power prices, hashprice, weather and grid news through Telegraph, then prints a mine-or-curtail schedule with a receipt behind every number.
+            Tawt buys CAISO day-ahead power prices, hashprice, weather and grid news through Telegraph, then prints an hourly hash, lease or curtail decision with a receipt behind every number.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/app" className="rounded-full bg-zinc-100 px-5 py-2 text-sm font-medium text-zinc-900 hover:bg-white">
@@ -67,7 +67,7 @@ export default function Home() {
           <img src="/app-preview.png" alt="Tawt showing a completed curtailment schedule and receipt ledger" className="w-full" />
         </div>
         <div className="mt-3 text-right font-mono text-[11px] text-zinc-600">
-          live run · 27 paid calls · $0.28 · 24 of 24 hours quoted
+          product interface · live purchase and verification flow
         </div>
       </section>
 
@@ -104,7 +104,7 @@ export default function Home() {
             ))}
           </div>
           <div className="mt-6 font-mono text-[11px] leading-5 text-zinc-600">
-            run 6e37ba7b-f058-4bee-ad3d-2a6ac7215567 · receipt 0xdd337ae839300400149a016bd2eaaccd73bf4c33b9f4edce925bb5fca3d9a5e9
+            run 95d51750-a3e2-415c-bcb2-e36a9519656a · receipt 0xb79f05d2c1eb2c5e3fc9246ea0c2437e596e37b832312662ada94a529021380e
           </div>
           <video controls className="mt-8 w-full rounded-lg border border-zinc-800" src="/demo-90s.webm" />
         </div>

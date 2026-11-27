@@ -51,12 +51,13 @@ pnpm dev
           </Section>
 
           <Section id="math" title="Decision math">
-            <p>Revenue for one hour is the verified hashprice divided by 24, multiplied by the site&apos;s PH/s. Power cost is the hour&apos;s LMP multiplied by MW. Margin is the difference.</p>
+            <p>Hash revenue for one hour is the verified hashprice divided by 24, multiplied by the site&apos;s PH/s. Power cost is the hour&apos;s LMP multiplied by MW. Margin is the difference.</p>
             <pre className="overflow-auto rounded border border-zinc-800 bg-black p-4 font-mono text-xs text-zinc-400">{`revenue(h) = hashprice_usd_per_ph_day × PH / 24
 power(h)   = LMP(h) × MW
 margin(h)  = revenue(h) − power(h)
-break-even = hashprice_usd_per_ph_day × PH / (24 × MW)`}</pre>
-            <p>An hour above break-even is flagged THIN. Two consecutive hours above break-even become CURTAIL. Savings are the sum of (LMP − break-even) × MW over curtailed hours.</p>
+hash break-even = hashprice_usd_per_ph_day × PH / (24 × MW)
+lease margin(h) = AI lease $/MW-hour − LMP(h)`}</pre>
+            <p>Each hour goes to whichever is worth more: hashing or leasing the same MW to an AI tenant. If both lose money, curtail. Two consecutive lease or curtail calls are required; an isolated one is flagged THIN. Savings are the sum of (LMP − break-even) × MW over curtailed hours.</p>
           </Section>
 
           <Section id="intents" title="What it buys">
@@ -65,6 +66,7 @@ break-even = hashprice_usd_per_ph_day × PH / (24 × MW)`}</pre>
               <li><span className="text-zinc-200">GRID_POWER_PRICE_GENERAL</span> — one CAISO day-ahead LMP per hour, 24 in total.</li>
               <li><span className="text-zinc-200">WEATHER_FORECAST_GENERAL</span> — heat and storm context, not part of the math.</li>
               <li><span className="text-zinc-200">NEWS_SEARCH_GENERAL</span> — grid events, shown as context.</li>
+            <li><span className="text-zinc-200">WEB_SEARCH_GENERAL</span> — a published AI data-centre lease, used to derive a $/MW-hour comparable with its sources kept.</li>
             </ul>
             <p>The hourly price miner is resolved from Telegraph&apos;s live miner registry by capability: active miners that publish CAISO day-ahead LMPs for the chosen hub. No miner id is hardcoded.</p>
           </Section>

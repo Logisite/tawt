@@ -12,7 +12,8 @@ import type { PlannedCall, Quote, Run, SiteConfig, Zone } from "@/lib/engine/typ
 type Phase = "empty" | "planning" | "buying" | "complete" | "partial" | "refused" | "error";
 
 const cellClass: Record<string, string> = {
-  RUN: "bg-emerald-700",
+  HASH: "bg-emerald-700",
+  LEASE: "bg-blue-700",
   CURTAIL: "bg-red-700",
   THIN: "bg-amber-700",
   "NO QUOTE": "bg-zinc-800",
@@ -27,8 +28,13 @@ function verdictOf(run: Run | null): string {
   if (!run) return "—";
   if (run.status === "refused") return "REFUSED";
   if (run.status === "failed") return "—";
-  if (run.hours.some((h) => h.verdict === "CURTAIL")) return "CURTAIL";
-  return run.hours.filter((h) => h.lmpUsdPerMwh !== null).length >= 18 ? "RUN" : "PARTIAL";
+  const h = run.hours;
+  const hash = h.filter((x) => x.verdict === "HASH").length;
+  const lease = h.filter((x) => x.verdict === "LEASE").length;
+  if (hash > 0 && lease > 0) return "ALLOCATE";
+  if (lease > 0) return "LEASE";
+  if (hash > 0) return "HASH";
+  return "CURTAIL";
 }
 
 function Property({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
@@ -71,6 +77,11 @@ export default function Console() {
     return found.sort((a, b) => (b.end - b.start) - (a.end - a.start));
   }, [run]);
   const mainBlock = blocks[0];
+  const split = run
+    ? ["HASH", "LEASE", "CURTAIL"]
+        .map((v) => `${v} ${run.hours.filter((h) => h.verdict === v).length}h`)
+        .join(" · ")
+    : "";
   const window = mainBlock
     ? `${String(mainBlock.start).padStart(2, "0")}:00–${String(mainBlock.end).padStart(2, "0")}:00 · ${mainBlock.end - mainBlock.start} hours`
     : null;
@@ -199,7 +210,7 @@ export default function Console() {
               <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-600">Verdict</div>
               <h1 className="mt-2 text-5xl font-medium tracking-tight text-zinc-50">{verdictOf(run)}</h1>
               <div className="mt-2 text-sm text-zinc-400">
-                {window ? <>{window} PT{curtailHours.length > mainBlock.end - mainBlock.start ? ` · ${curtailHours.length} hours total` : ""}</> : "No schedule bought yet."}
+                {run ? <>{window ? `${window} PT · ` : ""}{split}</> : "No schedule bought yet."}
               </div>
             </section>
 
@@ -209,7 +220,7 @@ export default function Console() {
                 <span className="font-mono text-[11px] text-zinc-600">{priced} / 24 quoted</span>
               </div>
               <div className="border-t border-zinc-800 pt-2">
-                <MarginChart hours={run?.hours ?? []} />
+                <MarginChart hours={run?.hours ?? []} leaseRate={run?.leaseUsdPerMwHour ?? null} />
               </div>
               <div className="mt-1 grid gap-[2px]" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}>
                 {(run?.hours ?? emptyHours).map((h) => (
@@ -219,12 +230,13 @@ export default function Console() {
                     title={`${String(h.hour).padStart(2, "0")}:00 ${h.verdict}`}
                     onClick={() => { const q = quotes.find((item) => item.hour === h.hour); if (q) setSelected(q); }}
                   >
-                    {h.verdict === "CURTAIL" ? "CUT" : h.verdict === "NO QUOTE" ? "—" : h.verdict === "THIN" ? "THN" : "RUN"}
+                    {h.verdict === "CURTAIL" ? "CUT" : h.verdict === "NO QUOTE" ? "—" : h.verdict === "THIN" ? "THN" : h.verdict === "LEASE" ? "LSE" : "HASH"}
                   </button>
                 ))}
               </div>
               <div className="mt-3 flex flex-wrap gap-4 text-[10px] text-zinc-600">
-                <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-emerald-700" />RUN</span>
+                <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-emerald-700" />HASH</span>
+                <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-blue-700" />LEASE</span>
                 <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-red-700" />CURTAIL</span>
                 <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-amber-700" />THIN</span>
                 <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-zinc-800" />NO QUOTE</span>
@@ -242,6 +254,8 @@ export default function Console() {
                 <Property label="Break-even" value={`${money(run?.hours[0]?.breakEvenLmp ?? null)}/MWh`} mono />
                 <Property label="Data cost" value={`${money(spent)} / ${money(site.budgetUsd)}`} mono />
                 <Property label="Hashprice" value={run ? `${money(run.hashpriceUsdPerPhDay)}/PH/day` : "—"} mono />
+                <Property label="AI lease comparable" value={run?.leaseUsdPerMwHour != null ? `${money(run.leaseUsdPerMwHour)}/MW-h` : "—"} mono />
+                {run?.leaseSource && <Property label="Lease derivation" value={run.leaseSource} />}
               </div>
             </div>
 

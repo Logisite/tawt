@@ -17,27 +17,37 @@ export function marginForHour(
   return revenuePerHour(hashpriceUsdPerPhDay, phs) - lmp * mw;
 }
 
-export function assignVerdicts(
+/**
+ * Three-way allocation: hash with our machines, lease the same MW to an AI
+ * tenant, or curtail. The hash margin per MW equals break-even minus LMP;
+ * the lease margin per MW equals the bought lease rate minus LMP.
+ */
+export function allocateVerdicts(
   rows: Array<{ hour: number; lmpUsdPerMwh: number | null }>,
-  be: number,
+  hashBe: number,
+  leaseRate: number | null,
 ): Verdict[] {
-  const verdicts: Verdict[] = rows.map((row) =>
-    row.lmpUsdPerMwh === null ? "NO QUOTE" : "RUN",
-  );
+  const choices: Array<"HASH" | "LEASE" | "CURTAIL" | null> = rows.map((row) => {
+    if (row.lmpUsdPerMwh === null) return null;
+    const hashMargin = hashBe - row.lmpUsdPerMwh;
+    const leaseMargin = leaseRate === null ? -Infinity : leaseRate - row.lmpUsdPerMwh;
+    if (leaseMargin > hashMargin && leaseMargin > 0) return "LEASE";
+    if (hashMargin > 0) return "HASH";
+    return "CURTAIL";
+  });
+
+  const verdicts: Verdict[] = choices.map((choice) => (choice === null ? "NO QUOTE" : "HASH"));
   let streak = 0;
-  for (let i = 0; i < rows.length; i += 1) {
-    const lmp = rows[i].lmpUsdPerMwh;
-    if (lmp === null) {
+  for (let i = 0; i < choices.length; i += 1) {
+    const choice = choices[i];
+    if (choice === null || choice === "HASH") {
       streak = 0;
+      verdicts[i] = choice === null ? "NO QUOTE" : "HASH";
       continue;
     }
-    if (lmp > be) {
-      streak += 1;
-      verdicts[i] = streak >= 2 ? "CURTAIL" : "THIN";
-      if (streak === 2 && i > 0) verdicts[i - 1] = "CURTAIL";
-    } else {
-      streak = 0;
-    }
+    streak = i > 0 && choices[i - 1] === choice ? streak + 1 : 1;
+    verdicts[i] = streak >= 2 ? choice : "THIN";
+    if (streak === 2 && i > 0) verdicts[i - 1] = choice;
   }
   return verdicts;
 }
@@ -55,11 +65,18 @@ export function savingsUsd(
     if (current && !previous) events += 1;
     previous = current;
   }
-  const gross = curtail.reduce(
+  const curtailGross = curtail.reduce(
     (sum, h) => sum + ((h.lmpUsdPerMwh as number) - h.breakEvenLmp) * mw,
     0,
   );
-  return gross - events * restartCostUsd;
+  const leaseGain = hours
+    .filter((h) => h.verdict === "LEASE" && h.lmpUsdPerMwh !== null && h.leaseMarginUsd !== null)
+    .reduce(
+      (sum, h) =>
+        sum + ((h.leaseMarginUsd as number) - (h.breakEvenLmp - (h.lmpUsdPerMwh as number)) * mw),
+      0,
+    );
+  return curtailGross + leaseGain - events * restartCostUsd;
 }
 
 export function round2(n: number): number {

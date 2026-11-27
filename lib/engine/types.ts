@@ -20,7 +20,7 @@ export type Payment = {
 };
 
 export type QuoteStatus = "ok" | "failed" | "skipped" | "unknown";
-export type QuoteKind = "hashprice" | "weather" | "news" | "lmp" | "fx";
+export type QuoteKind = "hashprice" | "weather" | "news" | "lease" | "lmp" | "fx";
 
 export type Quote = {
   id: string;
@@ -30,6 +30,7 @@ export type Quote = {
   hour: number | null;
   status: QuoteStatus;
   value: Record<string, unknown> | null;
+  raw: Record<string, unknown> | null;
   minerId: string | null;
   costUsd: number;
   durationMs: number | null;
@@ -39,13 +40,14 @@ export type Quote = {
   error: string | null;
 };
 
-export type Verdict = "RUN" | "CURTAIL" | "THIN" | "NO QUOTE";
+export type Verdict = "HASH" | "LEASE" | "CURTAIL" | "THIN" | "NO QUOTE";
 
 export type HourDecision = {
   hour: number;
   hourStartUtc: string;
   hourStartLocal: string;
   lmpUsdPerMwh: number | null;
+  leaseMarginUsd: number | null;
   revenueUsd: number | null;
   powerCostUsd: number | null;
   marginUsd: number | null;
@@ -62,6 +64,8 @@ export type Run = {
   createdAt: string;
   site: SiteConfig;
   hashpriceUsdPerPhDay: number | null;
+  leaseUsdPerMwHour: number | null;
+  leaseSource: string | null;
   hours: HourDecision[];
   savingsUsd: number;
   annualisedUsd: number;
