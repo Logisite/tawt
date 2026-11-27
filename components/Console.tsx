@@ -1,9 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,10 +12,10 @@ import type { PlannedCall, Quote, Run, SiteConfig, Zone } from "@/lib/engine/typ
 type Phase = "empty" | "planning" | "buying" | "complete" | "partial" | "refused" | "error";
 
 const cellClass: Record<string, string> = {
-  RUN: "cell-run",
-  CURTAIL: "cell-curtail",
-  THIN: "cell-thin",
-  "NO QUOTE": "cell-none",
+  RUN: "bg-emerald-700",
+  CURTAIL: "bg-red-700",
+  THIN: "bg-amber-700",
+  "NO QUOTE": "bg-zinc-800",
 };
 
 function money(n: number | null | undefined): string {
@@ -33,11 +31,11 @@ function verdictOf(run: Run | null): string {
   return run.hours.filter((h) => h.lmpUsdPerMwh !== null).length >= 18 ? "RUN" : "PARTIAL";
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Property({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-lg font-medium">{value}</p>
+    <div className="flex items-baseline justify-between gap-3 py-1.5">
+      <span className="text-[11px] text-zinc-500">{label}</span>
+      <span className={`text-right text-xs text-zinc-200 ${mono ? "font-mono tabular-nums" : ""}`}>{value}</span>
     </div>
   );
 }
@@ -57,7 +55,6 @@ export default function Console() {
 
   const priced = run?.hours.filter((h) => h.lmpUsdPerMwh !== null).length ?? 0;
   const curtailHours = useMemo(() => run?.hours.filter((h) => h.verdict === "CURTAIL") ?? [], [run]);
-
   const blocks = useMemo(() => {
     const found: Array<{ start: number; end: number }> = [];
     let current: { start: number; end: number } | null = null;
@@ -105,23 +102,12 @@ export default function Console() {
           buffer = buffer.slice(index + 1);
           if (!line) continue;
           const event = JSON.parse(line);
-          if (event.type === "plan") {
-            setPlanned(event.calls);
-            setPhase("buying");
-          } else if (event.type === "quote") {
-            setQuotes((current) => [...current, event.quote]);
-            setSpent(event.spent);
-          } else if (event.type === "done") {
+          if (event.type === "plan") { setPlanned(event.calls); setPhase("buying"); }
+          else if (event.type === "quote") { setQuotes((c) => [...c, event.quote]); setSpent(event.spent); }
+          else if (event.type === "done") {
             setRun(event.run);
-            setPhase(
-              event.run.status === "complete" ? "complete"
-                : event.run.status === "refused" ? "refused"
-                  : event.run.status === "failed" ? "error" : "partial",
-            );
-          } else if (event.type === "error") {
-            setError(event.message);
-            setPhase("error");
-          }
+            setPhase(event.run.status === "complete" ? "complete" : event.run.status === "refused" ? "refused" : event.run.status === "failed" ? "error" : "partial");
+          } else if (event.type === "error") { setError(event.message); setPhase("error"); }
         }
       }
     } catch (cause) {
@@ -148,140 +134,151 @@ export default function Console() {
     }
   }
 
-  const emptyHours = Array.from({ length: 24 }, (_, h) => ({ hour: h, verdict: "NO QUOTE", marginUsd: null, lmpUsdPerMwh: null }));
+  const emptyHours = Array.from({ length: 24 }, (_, h) => ({ hour: h, verdict: "NO QUOTE", lmpUsdPerMwh: null, quoteId: null }));
 
   return (
-    <main className="mx-auto max-w-[1440px] p-4 sm:p-6">
-      <header className="flex flex-wrap items-center gap-3 border-b pb-4">
-        <h1 className="text-2xl font-bold tracking-widest">TAWT</h1>
-        <Button variant="outline" size="sm" onClick={() => setShowConfig((v) => !v)}>
-          {site.name} · {site.mw} MW · {site.phs} PH/s
-        </Button>
-        <Badge variant="secondary">CAISO {site.zone}</Badge>
-        <Badge variant="outline">{money(site.budgetUsd)}</Badge>
-        <Button className="ml-auto" onClick={build} disabled={phase === "planning" || phase === "buying"}>
-          {phase === "planning" || phase === "buying" ? "Building…" : "Build schedule"}
-        </Button>
-      </header>
+    <div className="flex min-h-screen bg-[#08090a] text-zinc-200">
+      <aside className="hidden w-44 shrink-0 flex-col border-r border-zinc-800/80 px-3 py-4 sm:flex">
+        <div className="px-2 text-sm font-semibold tracking-wide text-zinc-100">TAWT</div>
+        <div className="mt-6 space-y-0.5 text-xs">
+          {[["Overview", "#verdict"], ["Schedule", "#schedule"], ["Receipts", "#receipts"]].map(([label, href]) => (
+            <a key={label} href={href} className="block rounded px-2 py-1.5 text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200">{label}</a>
+          ))}
+        </div>
+        <div className="mt-auto space-y-2 px-2 text-[11px] text-zinc-600">
+          <div className="text-zinc-500">SITE</div>
+          <div>{site.name}</div>
+          <div className="font-mono">{site.mw} MW · {site.phs} PH/s</div>
+          <div className="font-mono">CAISO {site.zone}</div>
+          <div className="pt-3 text-zinc-600">Telegraph · Sepolia</div>
+        </div>
+      </aside>
 
-      {showConfig && (
-        <Card className="mt-4">
-          <CardContent className="grid grid-cols-2 gap-3 pt-6 sm:grid-cols-4">
-            <label className="text-sm">Name<Input value={site.name} onChange={(e) => setSite({ ...site, name: e.target.value })} /></label>
-            <label className="text-sm">MW<Input type="number" value={site.mw} onChange={(e) => setSite({ ...site, mw: Number(e.target.value) })} /></label>
-            <label className="text-sm">PH/s<Input type="number" value={site.phs} onChange={(e) => setSite({ ...site, phs: Number(e.target.value) })} /></label>
-            <label className="text-sm">Zone
-              <Select value={site.zone} onValueChange={(value) => setSite({ ...site, zone: value as Zone })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+      <div className="min-w-0 flex-1">
+        <header className="flex h-12 items-center gap-3 border-b border-zinc-800/80 px-5 text-xs">
+          <span className="text-zinc-500">Fresno</span><span className="text-zinc-700">/</span>
+          <span className="text-zinc-500">{site.zone}</span><span className="text-zinc-700">/</span>
+          <span className="font-mono text-zinc-400">{site.operatingDay}</span>
+          <button className="ml-2 rounded px-2 py-1 text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200" onClick={() => setShowConfig((v) => !v)}>Configure</button>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="font-mono text-zinc-500">{money(site.budgetUsd)} budget</span>
+            <Button size="sm" className="h-7 bg-zinc-100 text-zinc-900 hover:bg-white" onClick={build} disabled={phase === "planning" || phase === "buying"}>
+              {phase === "planning" || phase === "buying" ? "Building…" : "Build schedule"}
+            </Button>
+          </div>
+        </header>
+
+        {showConfig && (
+          <div className="grid grid-cols-2 gap-3 border-b border-zinc-800/80 px-5 py-4 md:grid-cols-4">
+            <label className="text-[11px] text-zinc-500">Name<Input className="mt-1 h-8" value={site.name} onChange={(e) => setSite({ ...site, name: e.target.value })} /></label>
+            <label className="text-[11px] text-zinc-500">MW<Input className="mt-1 h-8" type="number" value={site.mw} onChange={(e) => setSite({ ...site, mw: Number(e.target.value) })} /></label>
+            <label className="text-[11px] text-zinc-500">PH/s<Input className="mt-1 h-8" type="number" value={site.phs} onChange={(e) => setSite({ ...site, phs: Number(e.target.value) })} /></label>
+            <label className="text-[11px] text-zinc-500">Zone
+              <Select value={site.zone} onValueChange={(v) => setSite({ ...site, zone: v as Zone })}>
+                <SelectTrigger className="mt-1 h-8"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="NP15">NP15</SelectItem><SelectItem value="SP15">SP15</SelectItem><SelectItem value="ZP26">ZP26</SelectItem></SelectContent>
               </Select>
             </label>
-            <label className="text-sm">City<Input value={site.city} onChange={(e) => setSite({ ...site, city: e.target.value })} /></label>
-            <label className="text-sm">Budget<Input type="number" step="0.01" value={site.budgetUsd} onChange={(e) => setSite({ ...site, budgetUsd: Number(e.target.value) })} /></label>
-            <label className="text-sm">Operating day<Input type="date" value={site.operatingDay} onChange={(e) => setSite({ ...site, operatingDay: e.target.value })} /></label>
-            <label className="text-sm">Restart cost<Input type="number" value={site.restartCostUsd} onChange={(e) => setSite({ ...site, restartCostUsd: Number(e.target.value) })} /></label>
-          </CardContent>
-        </Card>
-      )}
+            <label className="text-[11px] text-zinc-500">City<Input className="mt-1 h-8" value={site.city} onChange={(e) => setSite({ ...site, city: e.target.value })} /></label>
+            <label className="text-[11px] text-zinc-500">Budget<Input className="mt-1 h-8" type="number" step="0.01" value={site.budgetUsd} onChange={(e) => setSite({ ...site, budgetUsd: Number(e.target.value) })} /></label>
+            <label className="text-[11px] text-zinc-500">Operating day<Input className="mt-1 h-8" type="date" value={site.operatingDay} onChange={(e) => setSite({ ...site, operatingDay: e.target.value })} /></label>
+            <label className="text-[11px] text-zinc-500">Restart cost<Input className="mt-1 h-8" type="number" value={site.restartCostUsd} onChange={(e) => setSite({ ...site, restartCostUsd: Number(e.target.value) })} /></label>
+          </div>
+        )}
 
-      {error && <p className="mt-4 rounded border border-destructive p-3 text-sm">{error}</p>}
-      {phase === "buying" && (
-        <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
-          Buying {quotes.length} of {planned.length || 27} planned calls · {money(spent)} spent
-        </p>
-      )}
+        {error && <div className="border-b border-red-900/60 bg-red-950/30 px-5 py-2 text-xs text-red-400">{error}</div>}
+        {phase === "buying" && (
+          <div className="border-b border-zinc-800/80 px-5 py-1.5 font-mono text-[11px] text-zinc-500" aria-live="polite">
+            buying {quotes.length}/{planned.length || 27} · {money(spent)} spent
+          </div>
+        )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-        <section>
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-xs uppercase tracking-widest text-muted-foreground">Verdict</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-4xl font-bold">{verdictOf(run)}</p>
-              {window && <p className="mt-1 text-lg">{window} PT{curtailHours.length > mainBlock.end - mainBlock.start ? ` · ${curtailHours.length} hours total` : ""}</p>}
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <Metric label="Savings" value={money(run?.savingsUsd)} />
-                <Metric label="If today repeats" value={money(run?.annualisedUsd)} />
-                <Metric label="Break-even LMP" value={run ? `${money(run.hours[0]?.breakEvenLmp)}/MWh` : "—"} />
-                <Metric label="Data cost" value={`${money(spent)} of ${money(site.budgetUsd)}`} />
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <main className="min-w-0 px-6 py-7">
+            <section id="verdict">
+              <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-600">Verdict</div>
+              <h1 className="mt-2 text-5xl font-medium tracking-tight text-zinc-50">{verdictOf(run)}</h1>
+              <div className="mt-2 text-sm text-zinc-400">
+                {window ? <>{window} PT{curtailHours.length > mainBlock.end - mainBlock.start ? ` · ${curtailHours.length} hours total` : ""}</> : "No schedule bought yet."}
               </div>
-            </CardContent>
-          </Card>
+            </section>
 
-          <Card className="mt-4">
-            <CardHeader>
-              <CardTitle className="text-sm font-normal text-muted-foreground">24-hour schedule · Pacific time · {priced} of 24 quoted</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <MarginChart hours={run?.hours ?? []} />
-              <div className="mt-1 flex flex-wrap gap-4 text-xs text-muted-foreground">
-                <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-emerald-600" />RUN · power below break-even</span>
-                <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-red-600" />CURTAIL · above break-even</span>
-                <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-amber-600" />THIN · isolated spike</span>
-                <span><i className="mr-1 inline-block h-2 w-3 rounded-sm bg-slate-700" />NO QUOTE</span>
+            <section id="schedule" className="mt-7">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-zinc-600">Day-ahead LMP · Pacific time</span>
+                <span className="font-mono text-[11px] text-zinc-600">{priced} / 24 quoted</span>
               </div>
-              <div className="mt-2 grid gap-[2px]" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}>
-                {(run?.hours ?? emptyHours).map((hour) => (
-                  <Button
-                    key={hour.hour}
-                    variant="ghost"
-                    size="sm"
-                    className={`h-8 px-0 text-[10px] ${cellClass[hour.verdict] ?? "cell-none"}`}
-                    title={`${String(hour.hour).padStart(2, "0")}:00 ${hour.verdict}`}
-                    onClick={() => {
-                      const q = quotes.find((item) => item.hour === hour.hour);
-                      if (q) setSelected(q);
-                    }}
+              <div className="border-t border-zinc-800 pt-2">
+                <MarginChart hours={run?.hours ?? []} />
+              </div>
+              <div className="mt-1 grid gap-[2px]" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}>
+                {(run?.hours ?? emptyHours).map((h) => (
+                  <button
+                    key={h.hour}
+                    className={`h-7 rounded-sm text-[9px] ${cellClass[h.verdict] ?? "bg-zinc-800"}`}
+                    title={`${String(h.hour).padStart(2, "0")}:00 ${h.verdict}`}
+                    onClick={() => { const q = quotes.find((item) => item.hour === h.hour); if (q) setSelected(q); }}
                   >
-                    {hour.verdict === "CURTAIL" ? "CUT" : hour.verdict === "NO QUOTE" ? "—" : hour.verdict === "THIN" ? "THN" : "RUN"}
-                  </Button>
+                    {h.verdict === "CURTAIL" ? "CUT" : h.verdict === "NO QUOTE" ? "—" : h.verdict === "THIN" ? "THN" : "RUN"}
+                  </button>
                 ))}
               </div>
-            </CardContent>
-          </Card>
+              <div className="mt-3 flex flex-wrap gap-4 text-[10px] text-zinc-600">
+                <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-emerald-700" />RUN</span>
+                <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-red-700" />CURTAIL</span>
+                <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-amber-700" />THIN</span>
+                <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-zinc-800" />NO QUOTE</span>
+                <span className="ml-auto">flat hashprice · full MW · energy-only</span>
+              </div>
+            </section>
+          </main>
 
-          <p className="mt-4 text-xs text-muted-foreground">
-            Assumptions: flat hashprice · full nameplate MW · CAISO day-ahead energy-only · savings measured against the published curve.
-          </p>
-        </section>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm uppercase tracking-widest">Receipts · {quotes.length} items · {money(spent)}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="max-h-[520px] overflow-auto text-xs">
-              {quotes.length === 0 && <p className="text-muted-foreground">No calls bought yet.</p>}
-              {quotes.map((quote) => (
-                <button
-                  key={quote.id}
-                  className="grid w-full grid-cols-[52px_1fr_58px_44px_10px] items-center gap-2 border-b py-2 text-left font-mono tabular-nums hover:bg-accent"
-                  onClick={() => setSelected(quote)}
-                  title={`${quote.intent} · ${quote.signalHash ?? "no signal"} · ${quote.error ?? "ok"}`}
-                >
-                  <span className="text-muted-foreground">{quote.hour !== null ? `${String(quote.hour).padStart(2, "0")}:00` : quote.kind.slice(0, 5)}</span>
-                  <span className="truncate">{quote.value?.lmp_usd_per_mwh != null ? `$${(quote.value.lmp_usd_per_mwh as number).toFixed(2)}/MWh` : quote.kind}</span>
-                  <span className="truncate text-muted-foreground">{quote.minerId ?? "—"}</span>
-                  <span className="text-right">{money(quote.costUsd)}</span>
-                  <span className={`h-2 w-2 rounded-full ${quote.status === "ok" ? "bg-emerald-500" : quote.status === "skipped" ? "bg-slate-500" : "bg-red-500"}`} />
-                </button>
-              ))}
+          <aside className="border-t border-zinc-800/80 xl:border-l xl:border-t-0">
+            <div className="border-b border-zinc-800/80 px-4 py-3">
+              <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-600">Summary</div>
+              <div className="mt-2 divide-y divide-zinc-900">
+                <Property label="Savings today" value={money(run?.savingsUsd)} mono />
+                <Property label="If today repeats" value={money(run?.annualisedUsd)} mono />
+                <Property label="Break-even" value={`${money(run?.hours[0]?.breakEvenLmp ?? null)}/MWh`} mono />
+                <Property label="Data cost" value={`${money(spent)} / ${money(site.budgetUsd)}`} mono />
+                <Property label="Hashprice" value={run ? `${money(run.hashpriceUsdPerPhDay)}/PH/day` : "—"} mono />
+              </div>
             </div>
-          </CardContent>
-        </Card>
+
+            <div id="receipts" className="px-4 py-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-zinc-600">Receipts</span>
+                <span className="font-mono text-[11px] text-zinc-600">{quotes.length} · {money(spent)}</span>
+              </div>
+              <div className="mt-2 max-h-[520px] overflow-auto">
+                {quotes.length === 0 && <p className="py-2 text-xs text-zinc-600">No calls bought yet.</p>}
+                {quotes.map((q) => (
+                  <button
+                    key={q.id}
+                    className="grid w-full grid-cols-[42px_1fr_46px_8px] items-center gap-2 border-b border-zinc-900 py-1.5 text-left font-mono text-[11px] hover:bg-zinc-900/60"
+                    onClick={() => setSelected(q)}
+                    title={`${q.intent} · ${q.signalHash ?? "no signal"} · ${q.error ?? "ok"}`}
+                  >
+                    <span className="text-zinc-600">{q.hour !== null ? `${String(q.hour).padStart(2, "0")}:00` : q.kind.slice(0, 4)}</span>
+                    <span className="truncate text-zinc-300">{q.value?.lmp_usd_per_mwh != null ? `$${(q.value.lmp_usd_per_mwh as number).toFixed(2)}/MWh` : q.kind}</span>
+                    <span className="text-right text-zinc-500">{money(q.costUsd)}</span>
+                    <span className={`h-1.5 w-1.5 rounded-full ${q.status === "ok" ? "bg-emerald-500" : q.status === "skipped" ? "bg-zinc-700" : "bg-red-500"}`} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>{selected?.kind} · {selected?.intent}</DialogTitle>
-          </DialogHeader>
-          <pre className="max-h-80 overflow-auto rounded bg-muted p-3 text-xs">{JSON.stringify(selected, null, 2)}</pre>
-          <Button disabled={!selected?.signalHash || verifying} onClick={() => selected && verify(selected)}>Verify signal</Button>
-          {verification && <pre className="max-h-80 overflow-auto rounded bg-muted p-3 text-xs">{verification}</pre>}
+        <DialogContent className="max-w-2xl bg-[#0d0e10]">
+          <DialogHeader><DialogTitle className="text-sm font-normal">{selected?.kind} · {selected?.intent}</DialogTitle></DialogHeader>
+          <pre className="max-h-80 overflow-auto rounded border border-zinc-800 bg-black p-3 font-mono text-[11px]">{JSON.stringify(selected, null, 2)}</pre>
+          <Button size="sm" className="w-fit bg-zinc-100 text-zinc-900" disabled={!selected?.signalHash || verifying} onClick={() => selected && verify(selected)}>Verify signal</Button>
+          {verification && <pre className="max-h-80 overflow-auto rounded border border-zinc-800 bg-black p-3 font-mono text-[11px]">{verification}</pre>}
         </DialogContent>
       </Dialog>
-    </main>
+    </div>
   );
 }
