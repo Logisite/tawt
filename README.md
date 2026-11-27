@@ -38,7 +38,7 @@ Any signal hash verifies at `https://devnode.telegraphprotocol.com/engine/v1/sig
 
 ## Demo
 
-`public/demo-90s.webm` is a 90-second recording of a live purchase, the finished schedule, and one signal hash verified against the devnode.
+`public/demo-fast.webm` is a 52-second recording of a live purchase, the finished schedule, and one signal hash verified against the devnode. The purchase phase runs at 2×; verification is at normal speed. `public/receipts-loop.webm` is a 12-second muted loop of the receipt rail filling at 4×, used on the landing page.
 
 ## Run locally
 
