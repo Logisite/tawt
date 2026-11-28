@@ -35,7 +35,7 @@ export default function Faq() {
       <p>Yes, in test USDC: a bad run can spend a few cents and return NO QUOTE hours. The budget refusal, caps and ledger exist to make that spend visible and bounded, not to pretend it cannot happen.</p>
 
       <h2 id="q7">Where is the demo video?</h2>
-      <p>On the <Link href="/#proof">landing page</Link> and in <code>public/demo-fast.webm</code>. It is a real run: the purchase phase is shown at 2× and verification at normal speed. <Link href="/docs/allocation">Read the worked example</Link> for the numbers behind it.</p>
+      <p>On the <Link href="/#proof">landing page</Link> and in <code>public/demo-desk.webm</code>. It is a real run: the purchase phase is shown at 2× and verification at normal speed. <Link href="/docs/allocation">Read the worked example</Link> for the numbers behind it.</p>
     </DocsShell>
   );
 }
