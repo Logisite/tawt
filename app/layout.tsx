@@ -7,7 +7,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "Tawt, paper trading evidence desk",
-  description: "Buys CAISO day-ahead power prices and hashprice, then prints a mine-or-curtail schedule with receipts.",
+  description: "Buys freight, weather, counterparty, price and power intelligence through Telegraph, then returns a receipted paper trade card with profit and loss per dollar of intelligence.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
