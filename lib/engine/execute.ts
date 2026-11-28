@@ -41,10 +41,12 @@ export async function executePlan(calls: PlannedCall[], options: ExecOptions): P
 
   async function attempt(call: PlannedCall, minerId: string | null): Promise<Quote> {
     for (let pass = 0; pass < 3; pass += 1) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 35_000);
       try {
         const raw = minerId
-          ? await askMiner(minerId, call.intent, call.params)
-          : await ask(call.intent, call.params);
+          ? await askMiner(minerId, call.intent, call.params, controller.signal)
+          : await ask(call.intent, call.params, controller.signal);
         const parsed = parseReply(raw, call.kind);
         spent += parsed.costUsd;
         return {
@@ -63,6 +65,11 @@ export async function executePlan(calls: PlannedCall[], options: ExecOptions): P
           const message = typeof error.body === "object" && error.body !== null
             ? JSON.stringify(error.body)
             : String(error.body ?? error.message);
+          // The facilitator rejection happens before payment, so a retry is safe.
+          if (error.status === 400 && message.includes("facilitator") && pass < 2 && !halt) {
+            await new Promise((resolve) => setTimeout(resolve, 500 * (pass + 1)));
+            continue;
+          }
           return emptyQuote(call, "failed", `HTTP ${error.status}: ${message}`, minerId);
         }
         // A transport error means no response and therefore no settlement.
@@ -74,6 +81,8 @@ export async function executePlan(calls: PlannedCall[], options: ExecOptions): P
         const cause = error instanceof Error ? (error as Error & { cause?: { code?: string; message?: string } }).cause : undefined;
         const detail = cause ? `${cause.code ?? "cause"}: ${cause.message ?? ""}` : "";
         return emptyQuote(call, "unknown", `${error instanceof Error ? error.message : String(error)}${detail ? ` (${detail})` : ""}`, minerId);
+      } finally {
+        clearTimeout(timer);
       }
     }
     return emptyQuote(call, "unknown", "network failure", minerId);

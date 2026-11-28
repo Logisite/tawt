@@ -1,0 +1,31 @@
+import { z } from "zod";
+import { siteSchema } from "../engine/config";
+
+export const tradeSchema = z.object({
+  commodity: z.string().min(1).max(80),
+  route: z.string().min(1).max(160),
+  origin: z.string().min(1).max(120),
+  destination: z.string().min(1).max(120),
+  port: z.string().min(1).max(120),
+  vessel: z.string().min(1).max(120),
+  shipment: z.string().min(1).max(120),
+  carrier: z.string().min(1).max(120),
+  counterparty: z.string().min(1).max(120),
+  jurisdiction: z.string().min(1).max(10),
+  market: z.string().min(1).max(120),
+  volume: z.number().min(1).max(1e9),
+  unit: z.string().min(1).max(40),
+  entryUsd: z.number().min(0),
+  expectedExitUsd: z.number().min(0),
+  freightUsdPerUnit: z.number().min(0),
+  feesUsd: z.number().min(0),
+  notionalUsd: z.number().min(0),
+  threshold: z.number().min(0).max(100),
+  modules: z.array(z.enum(["route", "weather", "counterparty", "price", "power"])).min(1),
+  budgetUsd: z.number().min(0.05).max(0.5),
+  site: siteSchema,
+  invoiceId: z.string().min(1).max(120),
+  ledgerId: z.string().min(1).max(120),
+  poNumber: z.string().min(1).max(120),
+  contractId: z.string().min(1).max(120),
+});

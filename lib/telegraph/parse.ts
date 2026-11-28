@@ -16,6 +16,7 @@ const REQUIRED: Record<QuoteKind, string[]> = {
   hashprice: ["hashprice_sats_per_ph_day", "hashprice_usd_per_ph_day"],
   weather: ["temp_max_c", "condition"],
   news: ["answer", "brief"],
+  module: [],
   lease: [],
   lmp: ["lmp_usd_per_mwh", "market", "currency", "interval_start"],
   fx: ["price_usd"],
@@ -64,7 +65,16 @@ export function parseReply(raw: any, kind: QuoteKind): ParsedReply {
   if (result.result_shape && result.result_shape !== "intent") {
     return { ...base, status: "failed", error: `result_shape is ${result.result_shape}` };
   }
-  const fields = result.result;
+  let fields = result.result;
+  if (
+    kind === "module" &&
+    (!fields || typeof fields !== "object" || Object.keys(fields).length === 0)
+  ) {
+    const item = (result.findings?.items ?? []).find(
+      (entry: any) => entry.name === "answer" || entry.name === "signal",
+    );
+    fields = item && typeof item.value === "string" ? { answer: item.value } : {};
+  }
   if (!fields || typeof fields !== "object") {
     return { ...base, status: "failed", error: "no typed result fields" };
   }

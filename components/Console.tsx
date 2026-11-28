@@ -1,13 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import MarginChart from "@/components/MarginChart";
+import DeskPanel from "@/components/DeskPanel";
 import { DEFAULT_SITE } from "@/lib/engine/config";
+import { DEFAULT_TRADE, MODULES } from "@/lib/desk/modules";
 import type { PlannedCall, Quote, Run, SiteConfig, Zone } from "@/lib/engine/types";
+import type { DeskRun, ModuleKey, TradeInput } from "@/lib/desk/types";
 
 type Phase = "empty" | "planning" | "buying" | "complete" | "partial" | "refused" | "error";
 
@@ -48,8 +51,10 @@ function Property({ label, value, mono = false }: { label: string; value: string
 
 export default function Console() {
   const [site, setSite] = useState<SiteConfig>(DEFAULT_SITE);
+  const [trade, setTrade] = useState<TradeInput>(DEFAULT_TRADE);
+  const [mode, setMode] = useState<"desk" | "power">("desk");
   const [phase, setPhase] = useState<Phase>("empty");
-  const [run, setRun] = useState<Run | null>(null);
+  const [run, setRun] = useState<DeskRun | null>(null);
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [spent, setSpent] = useState(0);
   const [planned, setPlanned] = useState<PlannedCall[]>([]);
@@ -58,6 +63,20 @@ export default function Console() {
   const [verification, setVerification] = useState<string | null>(null);
   const [showConfig, setShowConfig] = useState(false);
   const [verifying, setVerifying] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/runs")
+      .then((response) => response.json())
+      .then((list: DeskRun[]) => {
+        const latest = list.find((item) => item.tradeCard) ?? list[0];
+        if (!latest) return;
+        setRun(latest);
+        setQuotes(latest.quotes);
+        setSpent(latest.costUsd);
+        setPhase(latest.status === "complete" ? "complete" : "partial");
+      })
+      .catch(() => undefined);
+  }, []);
 
   const priced = run?.hours.filter((h) => h.lmpUsdPerMwh !== null).length ?? 0;
   const curtailHours = useMemo(() => run?.hours.filter((h) => h.verdict === "CURTAIL") ?? [], [run]);
@@ -97,7 +116,7 @@ export default function Console() {
       const response = await fetch("/api/runs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ site, clientRunId: crypto.randomUUID() }),
+        body: JSON.stringify(mode === "desk" ? { trade, clientRunId: crypto.randomUUID() } : { site, clientRunId: crypto.randomUUID() }),
       });
       if (!response.ok || !response.body) throw new Error(`run failed: HTTP ${response.status}`);
       const reader = response.body.getReader();
@@ -167,19 +186,46 @@ export default function Console() {
 
       <div className="min-w-0 flex-1">
         <header className="flex h-12 items-center gap-2 border-b border-zinc-800/80 px-3 text-xs sm:gap-3 sm:px-5">
-          <span className="text-zinc-500">{site.name}</span><span className="text-zinc-700">/</span>
-          <span className="hidden text-zinc-500 sm:inline">{site.zone}</span><span className="hidden text-zinc-700 sm:inline">/</span>
-          <span className="whitespace-nowrap font-mono text-zinc-400">{site.operatingDay}</span>
+          <div className="flex rounded border border-zinc-800 p-0.5">
+            <button className={`rounded px-2 py-1 ${mode === "desk" ? "bg-zinc-800 text-zinc-100" : "text-zinc-500"}`} onClick={() => setMode("desk")}>Desk</button>
+            <button className={`rounded px-2 py-1 ${mode === "power" ? "bg-zinc-800 text-zinc-100" : "text-zinc-500"}`} onClick={() => setMode("power")}>Power</button>
+          </div>
+          <span className="hidden truncate text-zinc-500 sm:inline">{mode === "desk" ? `${trade.route} · ${trade.counterparty}` : `${site.name} / ${site.zone}`}</span>
           <button className="ml-1 rounded px-1.5 py-1 text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200 sm:ml-2 sm:px-2" onClick={() => setShowConfig((v) => !v)}>Configure</button>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden font-mono text-zinc-500 md:inline">{money(site.budgetUsd)} budget</span>
+            <span className="hidden font-mono text-zinc-500 md:inline">{money(mode === "desk" ? trade.budgetUsd : site.budgetUsd)} budget</span>
             <Button size="sm" className="h-7 whitespace-nowrap bg-zinc-100 px-2 text-zinc-900 hover:bg-white" onClick={build} disabled={phase === "planning" || phase === "buying"}>
-              {phase === "planning" || phase === "buying" ? "Building…" : <><span className="sm:hidden">Build</span><span className="hidden sm:inline">Build schedule</span></>}
+              {phase === "planning" || phase === "buying" ? "Building…" : <><span className="sm:hidden">Build</span><span className="hidden sm:inline">{mode === "desk" ? "Build trade" : "Build schedule"}</span></>}
             </Button>
           </div>
         </header>
 
-        {showConfig && (
+        {showConfig && mode === "desk" && (
+          <div className="border-b border-zinc-800/80 px-5 py-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <label className="text-[11px] text-zinc-500">Commodity<Input className="mt-1 h-8" value={trade.commodity} onChange={(e) => setTrade({ ...trade, commodity: e.target.value })} /></label>
+              <label className="text-[11px] text-zinc-500">Route<Input className="mt-1 h-8" value={trade.route} onChange={(e) => setTrade({ ...trade, route: e.target.value })} /></label>
+              <label className="text-[11px] text-zinc-500">Counterparty<Input className="mt-1 h-8" value={trade.counterparty} onChange={(e) => setTrade({ ...trade, counterparty: e.target.value })} /></label>
+              <label className="text-[11px] text-zinc-500">Jurisdiction<Input className="mt-1 h-8" value={trade.jurisdiction} onChange={(e) => setTrade({ ...trade, jurisdiction: e.target.value })} /></label>
+              <label className="text-[11px] text-zinc-500">Volume<Input className="mt-1 h-8" type="number" value={trade.volume} onChange={(e) => setTrade({ ...trade, volume: Number(e.target.value) })} /></label>
+              <label className="text-[11px] text-zinc-500">Entry USD<Input className="mt-1 h-8" type="number" value={trade.entryUsd} onChange={(e) => setTrade({ ...trade, entryUsd: Number(e.target.value) })} /></label>
+              <label className="text-[11px] text-zinc-500">Expected exit<Input className="mt-1 h-8" type="number" value={trade.expectedExitUsd} onChange={(e) => setTrade({ ...trade, expectedExitUsd: Number(e.target.value) })} /></label>
+              <label className="text-[11px] text-zinc-500">Threshold<Input className="mt-1 h-8" type="number" value={trade.threshold} onChange={(e) => setTrade({ ...trade, threshold: Number(e.target.value) })} /></label>
+              <label className="text-[11px] text-zinc-500">Budget<Input className="mt-1 h-8" type="number" step="0.01" value={trade.budgetUsd} onChange={(e) => setTrade({ ...trade, budgetUsd: Number(e.target.value) })} /></label>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {(Object.keys(MODULES) as ModuleKey[]).map((key) => (
+                <button key={key}
+                  className={`rounded-full border px-3 py-1 text-[11px] ${trade.modules.includes(key) ? "border-amber-500 text-amber-300" : "border-zinc-800 text-zinc-500"}`}
+                  onClick={() => setTrade({ ...trade, modules: trade.modules.includes(key) ? trade.modules.filter((item) => item !== key) : [...trade.modules, key] })}>
+                  {MODULES[key].title}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {showConfig && mode === "power" && (
           <div className="grid grid-cols-2 gap-3 border-b border-zinc-800/80 px-5 py-4 md:grid-cols-4">
             <label className="text-[11px] text-zinc-500">Name<Input className="mt-1 h-8" value={site.name} onChange={(e) => setSite({ ...site, name: e.target.value })} /></label>
             <label className="text-[11px] text-zinc-500">MW<Input className="mt-1 h-8" type="number" value={site.mw} onChange={(e) => setSite({ ...site, mw: Number(e.target.value) })} /></label>
@@ -206,18 +252,20 @@ export default function Console() {
 
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px]">
           <main className="min-w-0 px-6 py-7">
-            <section id="verdict">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-600">Verdict</div>
-              <h1 className="mt-2 text-5xl font-medium tracking-tight text-zinc-50">{verdictOf(run)}</h1>
-              <div className="mt-2 text-sm text-zinc-400">
-                {run ? <>{window ? `${window} PT · ` : ""}{split}</> : "No schedule bought yet."}
-              </div>
-            </section>
+            {run?.tradeCard ? <DeskPanel run={run} /> : (
+              <section id="verdict">
+                <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-600">Verdict</div>
+                <h1 className="mt-2 text-5xl font-medium tracking-tight text-zinc-50">{verdictOf(run)}</h1>
+                <div className="mt-2 text-sm text-zinc-400">
+                  {run ? <>{window ? `${window} PT · ` : ""}{split}</> : "No schedule bought yet."}
+                </div>
+              </section>
+            )}
 
             <section id="schedule" className="mt-7">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-[11px] uppercase tracking-[0.18em] text-zinc-600">Day-ahead LMP · Pacific time</span>
-                <span className="font-mono text-[11px] text-zinc-600">{priced} / 24 quoted</span>
+                <span className="font-mono text-[11px] text-zinc-600">{priced} / {planned.filter((call) => call.kind === "lmp").length || 24} quoted</span>
               </div>
               <div className="border-t border-zinc-800 pt-2">
                 <MarginChart hours={run?.hours ?? []} leaseRate={run?.leaseUsdPerMwHour ?? null} />

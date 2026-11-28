@@ -20,7 +20,7 @@ export type Payment = {
 };
 
 export type QuoteStatus = "ok" | "failed" | "skipped" | "unknown";
-export type QuoteKind = "hashprice" | "weather" | "news" | "lease" | "lmp" | "fx";
+export type QuoteKind = "hashprice" | "weather" | "news" | "lease" | "lmp" | "fx" | "module";
 
 export type Quote = {
   id: string;

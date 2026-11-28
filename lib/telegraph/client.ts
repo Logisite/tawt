@@ -43,8 +43,9 @@ async function request(path: string, body?: unknown, signal?: AbortSignal): Prom
 
 // The Anjoman key accepts only intent and params. Raw-node fields such as
 // max_budget_usdc and deadline_ms are rejected with 400 — do not add them here.
-export function ask(intent: string, params: Record<string, unknown>, signal?: AbortSignal) {
-  return request("/engine/ask", { intent, params }, signal);
+export function ask(intent: string, params?: Record<string, unknown>, signal?: AbortSignal) {
+  const body = params && Object.keys(params).length > 0 ? { intent, params } : { intent };
+  return request("/engine/ask", body, signal);
 }
 
 export function askMiner(

@@ -23,8 +23,8 @@ export default function MarginChart({ hours, leaseRate = null }: { hours: HourDe
     return <div className="flex h-[216px] items-center justify-center text-sm text-muted-foreground">No prices bought yet.</div>;
   }
 
-  const lo = Math.min(...values, be, leaseRate ?? be);
-  const hi = Math.max(...values, be, leaseRate ?? be);
+  const lo = Math.min(...values, be);
+  const hi = Math.max(...values, be);
   const pad = Math.max(1, (hi - lo) * 0.18);
   const bottomValue = lo - pad;
   const topValue = hi + pad;
@@ -66,7 +66,7 @@ export default function MarginChart({ hours, leaseRate = null }: { hours: HourDe
       <line x1={LEFT} x2={W - RIGHT} y1={beY} y2={beY} stroke="#fbbf24" strokeWidth="2" strokeDasharray="7 5" />
       <text x={LEFT + 4} y={beY - 6} fill="#fbbf24" fontSize="12">hash break-even ${be.toFixed(2)}/MWh</text>
 
-      {leaseRate !== null && (
+      {leaseRate !== null && leaseRate >= bottomValue && leaseRate <= topValue && (
         <>
           <line x1={LEFT} x2={W - RIGHT} y1={y(leaseRate)} y2={y(leaseRate)} stroke="#60a5fa" strokeWidth="2" strokeDasharray="3 4" />
           <text x={W - RIGHT - 4} y={y(leaseRate) - 6} fill="#60a5fa" fontSize="12" textAnchor="end">AI lease ${leaseRate.toFixed(2)}/MWh</text>
