@@ -23,14 +23,14 @@ const cellClass: Record<string, string> = {
 };
 
 function money(n: number | null | undefined): string {
-  if (n === null || n === undefined) return "—";
+  if (n === null || n === undefined) return "-";
   return `$${n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`;
 }
 
 function verdictOf(run: Run | null): string {
-  if (!run) return "—";
+  if (!run) return "-";
   if (run.status === "refused") return "REFUSED";
-  if (run.status === "failed") return "—";
+  if (run.status === "failed") return "-";
   const h = run.hours;
   const hash = h.filter((x) => x.verdict === "HASH").length;
   const lease = h.filter((x) => x.verdict === "LEASE").length;
@@ -278,7 +278,7 @@ export default function Console() {
                     title={`${String(h.hour).padStart(2, "0")}:00 ${h.verdict}`}
                     onClick={() => { const q = quotes.find((item) => item.hour === h.hour); if (q) setSelected(q); }}
                   >
-                    {h.verdict === "CURTAIL" ? "CUT" : h.verdict === "NO QUOTE" ? "—" : h.verdict === "THIN" ? "THN" : h.verdict === "LEASE" ? "LSE" : "HASH"}
+                    {h.verdict === "CURTAIL" ? "CUT" : h.verdict === "NO QUOTE" ? "-" : h.verdict === "THIN" ? "THN" : h.verdict === "LEASE" ? "LSE" : "HASH"}
                   </button>
                 ))}
               </div>
@@ -301,8 +301,8 @@ export default function Console() {
                 <Property label="If today repeats" value={money(run?.annualisedUsd)} mono />
                 <Property label="Break-even" value={`${money(run?.hours[0]?.breakEvenLmp ?? null)}/MWh`} mono />
                 <Property label="Data cost" value={`${money(spent)} / ${money(site.budgetUsd)}`} mono />
-                <Property label="Hashprice" value={run ? `${money(run.hashpriceUsdPerPhDay)}/PH/day` : "—"} mono />
-                <Property label="AI lease comparable" value={run?.leaseUsdPerMwHour != null ? `${money(run.leaseUsdPerMwHour)}/MW-h` : "—"} mono />
+                <Property label="Hashprice" value={run ? `${money(run.hashpriceUsdPerPhDay)}/PH/day` : "-"} mono />
+                <Property label="AI lease comparable" value={run?.leaseUsdPerMwHour != null ? `${money(run.leaseUsdPerMwHour)}/MW-h` : "-"} mono />
                 {run?.leaseSource && <Property label="Lease derivation" value={run.leaseSource} />}
               </div>
             </div>

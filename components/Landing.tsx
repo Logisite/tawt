@@ -36,12 +36,12 @@ const FEATURES = [
   {
     n: "01",
     title: "Buys the inputs",
-    body: "Hashprice, CAISO day-ahead LMP for every hour, an AI lease comparable, weather and grid news are purchased through Telegraph. No API key reaches the browser.",
+    body: "Freight queues, vessel state, storm alerts, registry records, sanctions, observed prices and day-ahead power are purchased through Telegraph. No API key reaches the browser.",
   },
   {
     n: "02",
     title: "Computes the call",
-    body: "Hash margin is compared with the bought lease rate per MW-hour. The agent allocates each hour to hashing, leasing or curtailment, with an explicit budget. Unpriced hours stay NO QUOTE.",
+    body: "Each bought field becomes a signal on one composite. The desk computes expected profit and loss, subtracts intelligence spend, and reports profit and loss per dollar of intelligence. Unpriced fields stay NO QUOTE.",
   },
   {
     n: "03",
@@ -51,10 +51,10 @@ const FEATURES = [
 ];
 
 const STATS = [
-  { count: 28, decimals: 0, prefix: "", suffix: "", label: "paid calls in the last run" },
-  { count: 24, decimals: 0, prefix: "", suffix: "/24", label: "hours allocated" },
-  { count: 0.28, decimals: 2, prefix: "$", suffix: "", label: "spent of a $0.30 budget" },
-  { count: 139.52, decimals: 2, prefix: "$", suffix: "", label: "AI lease $/MW-hour" },
+  { count: 14, decimals: 0, prefix: "", suffix: "", label: "paid calls in the last run" },
+  { count: 5, decimals: 0, prefix: "", suffix: "", label: "modules connected" },
+  { count: 0.07, decimals: 2, prefix: "$", suffix: "", label: "spent of a $0.50 budget" },
+  { count: 7, decimals: 0, prefix: "", suffix: "", label: "signal hashes recorded" },
 ];
 
 export default function Landing() {
@@ -64,7 +64,7 @@ export default function Landing() {
     () => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        // 1. Mask + blur word reveal — each word is unmasked independently.
+        // 1. Mask and blur word reveal, each word unmasked independently.
         gsap.from(".hero-word-inner", {
           yPercent: 115,
           filter: "blur(8px)",
@@ -214,17 +214,17 @@ export default function Landing() {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(63,63,70,0.22),transparent_65%)]" />
         <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-24 sm:pt-32">
           <div className="text-[11px] uppercase tracking-[0.22em] text-zinc-600">
-            Telegraph Hackathon · Season II · Mission 12
+            Telegraph Hackathon · Season II · Mission 08
           </div>
           <h1 className="mt-6 max-w-3xl text-5xl font-medium leading-[1.05] tracking-tight text-zinc-50 sm:text-7xl">
-            {"Every megawatt, every hour, one decision.".split(" ").map((word, i) => (
+            {"Every trade, every receipt, one defensible decision.".split(" ").map((word, i) => (
               <span key={i} className="inline-block overflow-hidden pb-1 align-bottom">
                 <span className="hero-word-inner inline-block">{word}&nbsp;</span>
               </span>
             ))}
           </h1>
           <p className="mt-7 max-w-xl text-base leading-7 text-zinc-500">
-            Tawt buys day-ahead power, hashprice and an AI lease comparable through Telegraph, then prints an hourly hash, lease or curtail decision with a receipt behind every number.
+            Tawt buys freight, weather, counterparty, price and power intelligence through Telegraph, then returns a paper trade card with expected profit and loss, the exact cost of that intelligence, and a receipt behind every input.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/app" className="rounded-full bg-zinc-100 px-5 py-2 text-sm font-medium text-zinc-900 hover:bg-white">Open the app</Link>
@@ -272,7 +272,7 @@ export default function Landing() {
       <section id="product" className="border-t border-zinc-900">
         <div className="mx-auto max-w-6xl px-5 py-20">
           <div className="text-[11px] uppercase tracking-[0.2em] text-zinc-600">How it works</div>
-          <h2 className="mt-4 max-w-xl text-3xl font-medium tracking-tight text-zinc-50 sm:text-4xl">A desk, not a dashboard.</h2>
+          <h2 className="mt-4 max-w-xl text-3xl font-medium tracking-tight text-zinc-50 sm:text-4xl">A desk that shows its work.</h2>
           <div className="feature-grid mt-12 grid gap-px overflow-hidden rounded-lg border border-zinc-800 bg-zinc-800 md:grid-cols-3">
             {FEATURES.map((feature) => (
               <div key={feature.n} className="feature-card bg-[#08090a] p-6">
@@ -310,10 +310,10 @@ export default function Landing() {
             ))}
           </div>
           <div className="mt-6 font-mono text-[11px] leading-5 text-zinc-600">
-            run 95d51750-a3e2-415c-bcb2-e36a9519656a · receipt 0xb79f05d2c1eb2c5e3fc9246ea0c2437e596e37b832312662ada94a529021380e
+            run 417431ea-9eab-4c06-a832-6bc3e1f84b5 · 14 paid calls · 7 payment rows
           </div>
           <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-            <video controls className="w-full rounded-lg border border-zinc-800" src="/demo-fast.webm" />
+            <video controls className="w-full rounded-lg border border-zinc-800" src="/demo-desk.webm" />
             <video autoPlay muted loop playsInline className="w-full rounded-lg border border-zinc-800" src="/receipts-loop.webm" />
           </div>
           <p className="mt-2 font-mono text-[10px] text-zinc-600">Purchase phase shown at 2×; receipt loop at 4×. Verification at normal speed.</p>

@@ -19,6 +19,7 @@ const NAV: NavGroup[] = [
   {
     title: "The system",
     items: [
+      { title: "Desk modules", href: "/docs/desk-modules" },
       { title: "Allocation math", href: "/docs/allocation" },
       { title: "Intents and miners", href: "/docs/intents" },
       { title: "Budget and receipts", href: "/docs/receipts" },

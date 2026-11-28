@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "Tawt — curtailment desk",
+  title: "Tawt, paper trading evidence desk",
   description: "Buys CAISO day-ahead power prices and hashprice, then prints a mine-or-curtail schedule with receipts.",
 };
 

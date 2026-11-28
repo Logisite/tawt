@@ -10,7 +10,7 @@ export default function Faq() {
         { id: "q1", label: "Is this a trading bot?" },
         { id: "q2", label: "Does it use mainnet money?" },
         { id: "q3", label: "Why pinned miners?" },
-        { id: "q4", label: "Why 24 hours?" },
+        { id: "q4", label: "Why paper positions?" },
         { id: "q5", label: "What if the lease rate is missing?" },
         { id: "q6", label: "Can I lose money on a run?" },
         { id: "q7", label: "Where is the demo video?" },
@@ -25,8 +25,8 @@ export default function Faq() {
       <h2 id="q3">Why pin a miner for the hourly prices?</h2>
       <p>The router ranks generalists above the CAISO day-ahead miners. A real-time miner cannot answer a future hour, and a generalist may not return a numeric day-ahead LMP. Tawt resolves the live registry by capability and calls that miner directly by id. No id is hardcoded.</p>
 
-      <h2 id="q4">Why 24 hours?</h2>
-      <p>One operating day in Pacific time. The day-ahead curve publishes as hourly settlement intervals, so 24 questions map cleanly to 24 decisions. The operating-day picker defaults to the day whose curve is published.</p>
+      <h2 id="q4">Why paper positions?</h2>
+      <p>This is a testnet hackathon entry. Tawt reports what a paper position would have earned and what the intelligence cost. It does not place real trades or move cargo.</p>
 
       <h2 id="q5">What if the lease rate is missing?</h2>
       <p>The agent falls back to hash-or-curtail and says so in the run notes. It never invents a comparable or uses a hardcoded rate.</p>

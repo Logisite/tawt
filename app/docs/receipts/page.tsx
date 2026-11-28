@@ -14,7 +14,7 @@ export default function Receipts() {
       ]}
     >
       <h2 id="plan">The plan</h2>
-      <p>Each run starts with four fixed checks — hashprice, AI lease comparable, weather and news — followed by 24 hourly prices. The default plan is 28 calls with a typical cost of $0.28. The budget chip shows the limit before any spend starts, and the streamed <code>plan</code> event lists every call.</p>
+      <p>Each desk run starts with a focused list of calls across all five modules, including hashprice, the AI lease comparable, weather and news. The budget chip shows the limit before any spend starts, and the streamed <code>plan</code> event lists every call.</p>
       <p>Hours are prioritised when the budget cannot cover all 24: the 17:00–22:00 Pacific peak, the hours adjacent to it, then the rest earliest first. Unbought hours are marked NO QUOTE.</p>
 
       <h2 id="caps">Caps and stopping</h2>
