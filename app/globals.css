@@ -139,3 +139,19 @@ body {
     @apply font-sans;
   }
 }
+.prose-docs { color: #a1a1aa; font-size: 14px; line-height: 1.75; }
+.prose-docs h2 { color: #fafafa; font-size: 22px; font-weight: 600; margin-top: 44px; margin-bottom: 12px; scroll-margin-top: 90px; letter-spacing: -0.01em; }
+.prose-docs h3 { color: #e4e4e7; font-size: 16px; font-weight: 600; margin-top: 28px; margin-bottom: 8px; scroll-margin-top: 90px; }
+.prose-docs p { margin: 12px 0; }
+.prose-docs ul, .prose-docs ol { margin: 12px 0 12px 22px; }
+.prose-docs li { list-style: disc; margin: 6px 0; }
+.prose-docs code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #fbbf24; background: #18181b; padding: 2px 5px; border-radius: 4px; }
+.prose-docs pre { overflow-x: auto; background: #050505; border: 1px solid #27272a; border-radius: 8px; padding: 16px; margin: 18px 0; }
+.prose-docs pre code { background: none; padding: 0; color: #d4d4d8; font-size: 12px; line-height: 1.6; }
+.prose-docs a { color: #fbbf24; text-decoration: underline; text-underline-offset: 3px; }
+.prose-docs table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+.prose-docs th { text-align: left; color: #71717a; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid #27272a; padding: 8px 6px; }
+.prose-docs td { border-bottom: 1px solid #18181b; padding: 9px 6px; vertical-align: top; }
+.prose-docs .doc-card { border: 1px solid #27272a; border-radius: 8px; padding: 16px 18px; margin: 18px 0; background: #0e0e10; }
+.prose-docs .doc-card strong { color: #fafafa; display: block; margin-bottom: 6px; }
+.prose-docs .doc-callout { border-left: 2px solid #fbbf24; background: rgba(251,191,36,0.06); padding: 12px 16px; margin: 18px 0; border-radius: 0 6px 6px 0; }
