@@ -166,15 +166,15 @@ export default function Console() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="flex h-12 items-center gap-3 border-b border-zinc-800/80 px-5 text-xs">
-          <span className="text-zinc-500">Fresno</span><span className="text-zinc-700">/</span>
-          <span className="text-zinc-500">{site.zone}</span><span className="text-zinc-700">/</span>
-          <span className="font-mono text-zinc-400">{site.operatingDay}</span>
-          <button className="ml-2 rounded px-2 py-1 text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200" onClick={() => setShowConfig((v) => !v)}>Configure</button>
-          <div className="ml-auto flex items-center gap-3">
-            <span className="font-mono text-zinc-500">{money(site.budgetUsd)} budget</span>
-            <Button size="sm" className="h-7 bg-zinc-100 text-zinc-900 hover:bg-white" onClick={build} disabled={phase === "planning" || phase === "buying"}>
-              {phase === "planning" || phase === "buying" ? "Building…" : "Build schedule"}
+        <header className="flex h-12 items-center gap-2 border-b border-zinc-800/80 px-3 text-xs sm:gap-3 sm:px-5">
+          <span className="text-zinc-500">{site.name}</span><span className="text-zinc-700">/</span>
+          <span className="hidden text-zinc-500 sm:inline">{site.zone}</span><span className="hidden text-zinc-700 sm:inline">/</span>
+          <span className="whitespace-nowrap font-mono text-zinc-400">{site.operatingDay}</span>
+          <button className="ml-1 rounded px-1.5 py-1 text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200 sm:ml-2 sm:px-2" onClick={() => setShowConfig((v) => !v)}>Configure</button>
+          <div className="ml-auto flex items-center gap-2">
+            <span className="hidden font-mono text-zinc-500 md:inline">{money(site.budgetUsd)} budget</span>
+            <Button size="sm" className="h-7 whitespace-nowrap bg-zinc-100 px-2 text-zinc-900 hover:bg-white" onClick={build} disabled={phase === "planning" || phase === "buying"}>
+              {phase === "planning" || phase === "buying" ? "Building…" : <><span className="sm:hidden">Build</span><span className="hidden sm:inline">Build schedule</span></>}
             </Button>
           </div>
         </header>
