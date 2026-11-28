@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,6 +10,9 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 
 gsap.registerPlugin(ScrollTrigger);
+
+// WebGL only in the browser; no SSR of the canvas.
+const AuroraBackground = dynamic(() => import("@/components/AuroraBackground"), { ssr: false });
 
 // Verbatim NP15 day-ahead curve from run 95d51750, bought through Telegraph.
 const CURVE = [
@@ -205,7 +209,9 @@ export default function Landing() {
       <SiteHeader />
 
       <section className="relative overflow-hidden border-b border-zinc-900">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(63,63,70,0.28),transparent_65%)]" />
+        <div className="pointer-events-none absolute inset-0 opacity-90"><AuroraBackground /></div>
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(8,9,10,0.72)_0%,rgba(8,9,10,0.10)_38%,rgba(8,9,10,0.90)_100%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(63,63,70,0.22),transparent_65%)]" />
         <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-24 sm:pt-32">
           <div className="text-[11px] uppercase tracking-[0.22em] text-zinc-600">
             Telegraph Hackathon · Season II · Mission 12

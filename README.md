@@ -36,6 +36,10 @@ First three signal hashes:
 
 Any signal hash verifies at `https://devnode.telegraphprotocol.com/engine/v1/signal/<hash>`. The in-app Verify button proxies that endpoint and shows the raw response unedited.
 
+## Landing page
+
+The landing page uses GSAP for the scroll-scrubbed real curve, cursor spotlight, receipt cascade and odometer stats. The hero background is a React Three Fiber fullscreen-quad shader with two-level domain-warped FBM and a lerped mouse uniform; alpha follows luminance so it composes over the near-black theme, with a vignette and a static CSS fallback under reduced motion.
+
 ## Demo
 
 `public/demo-fast.webm` is a 52-second recording of a live purchase, the finished schedule, and one signal hash verified against the devnode. The purchase phase runs at 2×; verification is at normal speed. `public/receipts-loop.webm` is a 12-second muted loop of the receipt rail filling at 4×, used on the landing page.
