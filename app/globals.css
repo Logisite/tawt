@@ -119,35 +119,32 @@ body {
   border-color: var(--hair);
 }
 
-.scene-plate,
 .valley-plate {
   display: none;
   position: absolute;
   inset: 0;
   background-size: cover;
   background-position: center;
-  filter: saturate(0.28) contrast(1.05) brightness(0.68);
+  filter: saturate(0.22) contrast(1.06) brightness(0.6);
 }
 
-.scene-plate::after,
 .valley-plate::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(8, 9, 10, 0.94) 0%, rgba(8, 9, 10, 0.68) 38%, rgba(8, 9, 10, 0.16) 72%, rgba(8, 9, 10, 0.72) 100%),
-    linear-gradient(180deg, rgba(8, 9, 10, 0.72) 0%, transparent 34%, rgba(8, 9, 10, 0.96) 100%);
-}
-
-.valley-plate {
-  background-position: center 64%;
-  filter: saturate(0.22) contrast(1.06) brightness(0.6);
-}
-
-.valley-plate::after {
-  background:
     linear-gradient(180deg, rgba(8, 9, 10, 0.96) 0%, rgba(8, 9, 10, 0.35) 34%, rgba(8, 9, 10, 0.55) 62%, rgba(8, 9, 10, 0.97) 100%),
     linear-gradient(90deg, rgba(8, 9, 10, 0.78) 0%, transparent 55%, rgba(8, 9, 10, 0.45) 100%);
+}
+
+.aurora-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 60% at 72% 38%, rgba(111, 216, 202, 0.34), transparent 70%),
+    radial-gradient(52% 55% at 28% 64%, rgba(232, 179, 106, 0.14), transparent 72%),
+    #08090a;
 }
 
 .hero-word {
@@ -186,15 +183,15 @@ body {
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(8, 9, 10, 0.88) 0%, rgba(8, 9, 10, 0.50) 40%, rgba(8, 9, 10, 0.04) 66%, transparent 80%),
-    linear-gradient(180deg, rgba(8, 9, 10, 0.50) 0%, transparent 32%, rgba(8, 9, 10, 0.62) 100%);
+    linear-gradient(90deg, rgba(8, 9, 10, 0.92) 0%, rgba(8, 9, 10, 0.64) 42%, rgba(8, 9, 10, 0.14) 70%, transparent 86%),
+    linear-gradient(180deg, rgba(8, 9, 10, 0.55) 0%, transparent 32%, rgba(8, 9, 10, 0.68) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cursor-aura { display: none; }
-  .scene-plate,
-  .valley-plate { display: block; }
+  .valley-plate,
+  .aurora-fallback { display: block; }
 }
 
 
@@ -377,26 +374,6 @@ body {
   .orbit::before, .orbit::after { animation: none; }
 }
 
-.cursor-ring {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  border: 1px solid rgba(232, 179, 106, 0.65);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 56;
-  opacity: 0;
-  mix-blend-mode: screen;
-  box-shadow: 0 0 18px rgba(232, 179, 106, 0.22);
-}
-
-@media (pointer: coarse) {
-  .cursor-ring { display: none; }
-}
-
 .chapter-rail {
   position: fixed;
   right: 18px;
@@ -449,10 +426,6 @@ body {
 }
 
 @media (max-width: 767px) {
-  .scene-plate {
-    background-image: url('/scene/port-tall.webp') !important;
-    background-position: center 42%;
-  }
   .valley-plate {
     background-image: url('/scene/valley-tall.webp') !important;
     background-position: center 62%;

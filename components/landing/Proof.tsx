@@ -2,8 +2,9 @@ import { STATS } from "./data";
 
 export default function Proof() {
   return (
-    <section id="proof" className="border-t border-zinc-900/80">
-      <div className="mx-auto max-w-6xl px-5 py-20">
+    <section id="proof" className="relative border-t border-zinc-900/80">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#08090a] to-transparent" aria-hidden />
+      <div className="relative z-10 mx-auto max-w-6xl px-5 py-20">
         <div className="text-[11px] uppercase tracking-[0.2em] text-zinc-400">Proof of purchase</div>
         <h2 className="mt-4 max-w-xl text-3xl font-medium tracking-tight text-zinc-50 sm:text-4xl">
           The evidence is part of the product.
@@ -28,7 +29,7 @@ export default function Proof() {
           run 417431ea-9eab-4c06-a832-6bc3e1f84b5 · 14 paid calls · 7 payment rows
         </div>
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <video controls className="w-full rounded-xl border border-white/10" src="/demo-desk.webm" />
+          <video controls poster="/app-preview.png" className="w-full rounded-xl border border-white/10" src="/demo-desk.webm" />
           <video autoPlay muted loop playsInline className="w-full rounded-xl border border-white/10" src="/receipts-loop.webm" />
         </div>
         <p className="mt-2 font-mono text-[10px] text-zinc-500">Purchase phase shown at 2×; receipt loop at 4×. Verification at normal speed.</p>

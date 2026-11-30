@@ -10,7 +10,6 @@ import ProductFrame from "@/components/landing/ProductFrame";
 import Proof from "@/components/landing/Proof";
 import Questions from "@/components/landing/Questions";
 import SignalTrace from "@/components/landing/SignalTrace";
-import ValleyCta from "@/components/landing/ValleyCta";
 import { useLandingMotion } from "@/components/landing/useLandingMotion";
 
 const SceneStage = dynamic(() => import("@/components/scene/SceneStage"), { ssr: false });
@@ -23,7 +22,6 @@ export default function Landing() {
     <div ref={root} className="relative min-h-screen bg-transparent text-zinc-200">
       <SceneStage />
       <div className="cursor-aura" aria-hidden />
-      <div className="cursor-ring" aria-hidden />
       <div className="tawt-grain" aria-hidden />
       <SiteHeader />
       <ChapterRail />
@@ -34,7 +32,6 @@ export default function Landing() {
         <SignalTrace />
         <Questions />
         <Proof />
-        <ValleyCta />
         <SiteFooter />
       </main>
     </div>

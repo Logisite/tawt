@@ -6,7 +6,7 @@ export default function Hero() {
   return (
     <div id="top" className="relative h-[190vh]">
       <section className="sticky top-0 flex min-h-screen items-center overflow-hidden border-b border-zinc-900/70">
-        <div className="scene-plate" style={{ backgroundImage: "url('/scene/port-wide.webp')" }} aria-hidden />
+        <div className="aurora-fallback" aria-hidden />
         <div className="hero-scrim" aria-hidden />
         <div className="hero-copy relative z-10 mx-auto w-full max-w-6xl px-5 pb-12 pt-24 sm:pt-28">
           <div className="hero-fade text-[11px] uppercase tracking-[0.22em] text-[var(--amber)]/85">

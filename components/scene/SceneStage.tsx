@@ -480,7 +480,7 @@ function StageScene({ small }: { small: boolean }) {
       </group>
 
       <GlassPanel kind="glass" radius={28} tint="#0f1719" />
-      <GlassPanel kind="nav" radius={30} tint="#0e1618" />
+      <GlassPanel kind="nav" radius={0} tint="#0e1618" />
 
       <mesh ref={cursor} position={[0, 0, 0.4]}>
         <planeGeometry args={[0.55, 0.55]} />

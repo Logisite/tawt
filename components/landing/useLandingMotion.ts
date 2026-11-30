@@ -13,9 +13,10 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     stage.hero = 0;
     stage.mode = 0;
-    stage.dark = 0;
+    stage.dark = 1;
     stage.valley = 0;
-    stage.aurora = 0;
+    stage.aurora = 0.8;
+    stage.glass = 0;
     stage.instrument = 1;
   }, []);
 
@@ -61,8 +62,9 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           end: "bottom bottom",
           onUpdate: (self) => {
             stage.hero = self.progress;
-            stage.dark = self.progress * 0.35;
-            stage.aurora = 0;
+            stage.dark = 1;
+            stage.aurora = 0.8;
+            stage.glass = 0;
           },
         });
         gsap.to(".hero-copy", {
@@ -113,6 +115,17 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
         }
 
         // 4. Data-driven signal trace: the real 24-hour curve draws itself on scroll.
+        ScrollTrigger.create({
+          trigger: ".product-frame",
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: () => {
+            stage.dark = 1;
+            stage.aurora = 0.55;
+            stage.mode = 0;
+            stage.glass = 0;
+          },
+        });
         const trace = root.current?.querySelector<SVGPathElement>(".trace-line");
         if (trace) {
           const length = trace.getTotalLength();
@@ -148,10 +161,11 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           start: "top bottom",
           end: "bottom top",
           onUpdate: () => {
-            stage.dark = 0.78;
+            stage.dark = 1;
             stage.instrument = 0.7;
             stage.mode = 4;
-            stage.aurora = 0;
+            stage.aurora = 0.6;
+            stage.glass = 0;
           },
         });
 
@@ -167,7 +181,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           end: "bottom top",
           onUpdate: (self) => {
             const p = self.progress;
-            const fade = p < 0.14 ? p / 0.14 : p > 0.86 ? (1 - p) / 0.14 : 1;
+            const fade = p < 0.14 ? 0.5 + 0.5 * (p / 0.14) : p > 0.86 ? 1 - 0.5 * ((p - 0.86) / 0.14) : 1;
             stage.aurora = Math.max(0, Math.min(1, fade));
             stage.dark = 1;
             stage.mode = Math.min(4, p * 4.999);
@@ -181,6 +195,9 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
               start: "top top",
               end: "bottom bottom",
               scrub: 0.35,
+              onUpdate: (self) => {
+                stage.glass = self.progress > 0.95 ? 0 : 1;
+              },
             },
           });
           panels.forEach((panel, index) => {
@@ -189,6 +206,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
               .to(panels[index - 1], { opacity: 0, duration: 0.18 }, index - 0.36)
               .to(panel, { opacity: 1, duration: 0.3 }, index - 0.06);
           });
+          chapter.to(panels[panels.length - 1], { opacity: 0, duration: 0.22 }, 4.78);
         } else {
           gsap.set(panels, { opacity: 1, y: 0, filter: "none", clipPath: "inset(0% 0% 0% 0%)" });
         }
@@ -231,10 +249,11 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           start: "top bottom",
           end: "bottom top",
           onUpdate: () => {
-            stage.dark = 0.96;
+            stage.dark = 1;
             stage.instrument = 0.28;
             stage.mode = 2;
-            stage.aurora = 0;
+            stage.aurora = 0.5;
+            stage.glass = 0;
           },
         });
 
@@ -242,13 +261,13 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
         ScrollTrigger.create({
           trigger: "#desk",
           start: "top bottom",
-          end: "top 18%",
+          end: "top 20%",
           onUpdate: (self) => {
             stage.valley = self.progress;
             stage.dark = 1 - self.progress;
             stage.instrument = 0.2 * (1 - self.progress);
             stage.mode = 4;
-            stage.aurora = 0;
+            stage.aurora = 0.2 * (1 - self.progress);
           },
         });
         gsap.from(".valley-inner", {
@@ -278,33 +297,18 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           });
         });
 
-        // 10. A visible cursor light, separate from the shader.
+        // 10. A soft cursor light. The warp itself is in the plate shader.
         const aura = root.current?.querySelector<HTMLElement>(".cursor-aura");
-        const ring = root.current?.querySelector<HTMLElement>(".cursor-ring");
         if (aura && window.matchMedia("(pointer: fine)").matches) {
           const x = gsap.quickTo(aura, "x", { duration: 0.55, ease: "power3" });
           const y = gsap.quickTo(aura, "y", { duration: 0.55, ease: "power3" });
-          const rx = ring ? gsap.quickTo(ring, "x", { duration: 0.16, ease: "power3" }) : null;
-          const ry = ring ? gsap.quickTo(ring, "y", { duration: 0.16, ease: "power3" }) : null;
           const move = (event: PointerEvent) => {
             gsap.set(aura, { opacity: 0.72 });
             x(event.clientX);
             y(event.clientY);
-            if (ring && rx && ry) {
-              gsap.set(ring, { opacity: 0.9 });
-              rx(event.clientX);
-              ry(event.clientY);
-            }
-          };
-          const down = () => {
-            if (ring) gsap.to(ring, { scale: 0.72, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out" });
           };
           window.addEventListener("pointermove", move, { passive: true });
-          window.addEventListener("pointerdown", down, { passive: true });
-          cleanups.push(() => {
-            window.removeEventListener("pointermove", move);
-            window.removeEventListener("pointerdown", down);
-          });
+          cleanups.push(() => window.removeEventListener("pointermove", move));
         }
 
         return () => cleanups.forEach((fn) => fn());
