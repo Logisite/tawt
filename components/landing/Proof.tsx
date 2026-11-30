@@ -34,6 +34,13 @@ export default function Proof() {
         </div>
         <p className="mt-2 font-mono text-[10px] text-zinc-500">Purchase phase shown at 2×; receipt loop at 4×. Verification at normal speed.</p>
       </div>
+
+      <div className="relative z-10 border-t border-white/10 bg-[#08090a]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-7 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+          <span>Evidence complete</span>
+          <span className="text-[var(--amber)]/80">Next · the desk</span>
+        </div>
+      </div>
     </section>
   );
 }

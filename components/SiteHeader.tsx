@@ -61,7 +61,7 @@ export default function SiteHeader() {
 
       <div
         ref={wrap}
-        className={`relative border-b bg-[#080a0c]/68 backdrop-blur-2xl transition-colors duration-500 ${
+        className={`relative border-b bg-[#080a0c]/88 backdrop-blur-2xl transition-colors duration-500 ${
           scrolled || open ? "border-white/15" : "border-white/[0.08]"
         } max-md:bg-[#080a0c]/92 max-md:backdrop-blur-xl`}
       >
