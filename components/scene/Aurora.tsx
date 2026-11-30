@@ -153,7 +153,8 @@ function Ribbon({
 
   useFrame((state) => {
     if (!material.current) return;
-    material.current.uniforms.uIntensity.value = stage.aurora;
+    const current = material.current.uniforms.uIntensity.value;
+    material.current.uniforms.uIntensity.value = current + (stage.aurora - current) * 0.06;
     material.current.uniforms.uTime.value = state.clock.elapsedTime;
     material.current.uniforms.uWarm.value = uniforms.uWarm.value;
   });
@@ -202,7 +203,8 @@ function Dust() {
   useFrame((state) => {
     if (material.current) {
       material.current.uniforms.uTime.value = state.clock.elapsedTime;
-      material.current.uniforms.uIntensity.value = stage.aurora * 0.8;
+      const current = material.current.uniforms.uIntensity.value;
+      material.current.uniforms.uIntensity.value = current + (stage.aurora * 0.8 - current) * 0.06;
     }
   });
 
@@ -248,7 +250,7 @@ export default function Aurora() {
     const warmTarget = Number.isFinite(stage.mode)
       ? THREE.MathUtils.smoothstep(stage.mode, 2.2, 4.2) * 0.85
       : 0;
-    uniforms.uWarm.value = warmTarget;
+    uniforms.uWarm.value += (warmTarget - uniforms.uWarm.value) * 0.04;
 
     if (group.current) {
       const drift = stage.mode;

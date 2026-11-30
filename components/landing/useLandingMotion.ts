@@ -171,10 +171,6 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
 
         // 5. The five questions become one pinned aurora chapter.
         //    The photos go black, the aurora rises, one question at a time.
-        const panels = gsap.utils.toArray<HTMLElement>(".question-panel");
-        gsap.set(panels, { opacity: 0, clipPath: "inset(0% 0% 0% 0%)" });
-        gsap.set(panels[0], { opacity: 1 });
-
         ScrollTrigger.create({
           trigger: "#product",
           start: "top bottom",
@@ -188,25 +184,24 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           },
         });
 
+        const panels = gsap.utils.toArray<HTMLElement>(".question-panel");
         if (window.matchMedia("(min-width: 768px)").matches) {
-          const chapter = gsap.timeline({
-            scrollTrigger: {
-              trigger: "#product",
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 0.35,
-              onUpdate: (self) => {
-                stage.glass = self.progress > 0.95 ? 0 : 1;
-              },
+          gsap.set(panels, { opacity: 0, y: 0, clipPath: "inset(0% 0% 0% 0%)" });
+          gsap.set(panels[0], { opacity: 1 });
+          ScrollTrigger.create({
+            trigger: "#product",
+            start: "top top",
+            end: "bottom bottom",
+            onUpdate: (self) => {
+              const p = self.progress;
+              const active = Math.min(4, Math.floor(p * 5));
+              panels.forEach((panel, index) => {
+                panel.style.opacity = index === active && p < 0.99 ? "1" : "0";
+              });
+              stage.mode = active;
+              stage.glass = p > 0.02 && p < 0.955 ? 1 : 0;
             },
           });
-          panels.forEach((panel, index) => {
-            if (index === 0) return;
-            chapter
-              .to(panels[index - 1], { opacity: 0, duration: 0.18 }, index - 0.36)
-              .to(panel, { opacity: 1, duration: 0.3 }, index - 0.06);
-          });
-          chapter.to(panels[panels.length - 1], { opacity: 0, duration: 0.22 }, 4.78);
         } else {
           gsap.set(panels, { opacity: 1, y: 0, filter: "none", clipPath: "inset(0% 0% 0% 0%)" });
         }
@@ -271,9 +266,9 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           },
         });
         gsap.from(".valley-inner", {
-          y: 42,
-          opacity: 0,
-          duration: 1.1,
+          y: 24,
+          opacity: 0.4,
+          duration: 0.8,
           ease: "power3.out",
           scrollTrigger: { trigger: "#desk", start: "top 70%", once: true },
         });

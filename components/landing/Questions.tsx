@@ -9,12 +9,13 @@ export default function Questions() {
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const panels = [...document.querySelectorAll<HTMLElement>("[data-glass-frame]")];
-      if (!panels.length) return;
-      const first = panels[0].getBoundingClientRect();
-      const height = Math.max(...panels.map((panel) => panel.getBoundingClientRect().height));
+      const glass = document.querySelector<HTMLElement>("[data-glass-frame]");
+      if (!glass) return;
+      const rect = glass.getBoundingClientRect();
       stage.glassRect =
-        window.innerWidth >= 768 ? { x: first.left, y: first.top, w: first.width, h: height } : null;
+        window.innerWidth >= 768
+          ? { x: rect.left, y: rect.top, w: rect.width, h: rect.height }
+          : null;
     };
     const schedule = () => {
       if (frame) return;
@@ -43,12 +44,12 @@ export default function Questions() {
           </div>
 
           <div className="relative min-h-[380px] sm:min-h-[420px]">
-            {QUESTIONS.map((item, index) => (
-              <article key={item.n} className="question-panel absolute inset-x-0 top-0" data-mode={index}>
-                <div
-                  data-glass-frame
-                  className="glass-fallback min-h-[340px] max-w-2xl rounded-[28px] border border-white/15 p-6 sm:min-h-[380px] sm:p-9"
-                >
+            <div
+              data-glass-frame
+              className="glass-fallback absolute inset-x-0 top-0 h-[380px] max-w-2xl overflow-hidden rounded-[28px] border border-white/10 sm:h-[420px]"
+            >
+              {QUESTIONS.map((item, index) => (
+                <article key={item.n} className="question-panel absolute inset-0 p-6 sm:p-9" data-mode={index}>
                   <div className="flex items-center justify-between gap-4">
                     <span className="font-mono text-[11px] text-[var(--amber)]">{item.n} / 05</span>
                     <span
@@ -64,9 +65,9 @@ export default function Questions() {
                     {item.question}
                   </h2>
                   <p className="mt-5 max-w-lg text-[15px] leading-7 text-zinc-300">{item.result}</p>
-                </div>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
           </div>
         </div>
 

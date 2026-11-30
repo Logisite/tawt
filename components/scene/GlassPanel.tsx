@@ -49,6 +49,7 @@ export default function GlassPanel({
         attenuationColor: new THREE.Color("#7fd8ca"),
         attenuationDistance: 2.4,
         transparent: true,
+        opacity: 1,
         side: THREE.DoubleSide,
         envMapIntensity: 0.7,
       }),
@@ -56,9 +57,11 @@ export default function GlassPanel({
   );
 
   useFrame(() => {
+    const target = kind === "nav" ? 1 : stage.glass;
+    material.opacity += (target - material.opacity) * 0.08;
     const rect = kind === "nav" ? stage.navRect : stage.glassRect;
     if (!mesh.current) return;
-    const visible = Boolean(rect) && (kind === "nav" || (stage.aurora > 0.02 && stage.glass > 0.5));
+    const visible = Boolean(rect) && (kind === "nav" || material.opacity > 0.01);
     mesh.current.visible = visible;
     if (!rect) return;
 

@@ -478,3 +478,14 @@ body {
     backdrop-filter: blur(22px) saturate(150%);
   }
 }
+
+@media (max-width: 767px) {
+  [data-glass-frame] {
+    position: relative;
+    height: auto;
+    max-width: none;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+  }
+}
