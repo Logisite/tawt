@@ -15,6 +15,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
     stage.mode = 0;
     stage.dark = 0;
     stage.valley = 0;
+    stage.aurora = 0;
     stage.instrument = 1;
   }, []);
 
@@ -61,6 +62,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           onUpdate: (self) => {
             stage.hero = self.progress;
             stage.dark = self.progress * 0.35;
+            stage.aurora = 0;
           },
         });
         gsap.to(".hero-copy", {
@@ -149,34 +151,47 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
             stage.dark = 0.78;
             stage.instrument = 0.7;
             stage.mode = 4;
+            stage.aurora = 0;
           },
         });
 
-        // 5. The five questions. Each row changes the instrument behind it.
-        gsap.utils.toArray<HTMLElement>(".question-row").forEach((row, index) => {
-          gsap.from(row, {
-            y: 28,
-            opacity: 0,
-            duration: 0.7,
-            ease: "power3.out",
-            scrollTrigger: { trigger: row, start: "top 88%", once: true },
-          });
-          ScrollTrigger.create({
-            trigger: row,
-            start: "top 68%",
-            end: "bottom 32%",
-            onEnter: () => {
-              stage.mode = index;
-              stage.dark = 0.92;
-              stage.instrument = 1;
-            },
-            onEnterBack: () => {
-              stage.mode = index;
-              stage.dark = 0.92;
-              stage.instrument = 1;
-            },
-          });
+        // 5. The five questions become one pinned aurora chapter.
+        //    The photos go black, the aurora rises, one question at a time.
+        const panels = gsap.utils.toArray<HTMLElement>(".question-panel");
+        gsap.set(panels, { opacity: 0, clipPath: "inset(0% 0% 0% 0%)" });
+        gsap.set(panels[0], { opacity: 1 });
+
+        ScrollTrigger.create({
+          trigger: "#product",
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: (self) => {
+            const p = self.progress;
+            const fade = p < 0.14 ? p / 0.14 : p > 0.86 ? (1 - p) / 0.14 : 1;
+            stage.aurora = Math.max(0, Math.min(1, fade));
+            stage.dark = 1;
+            stage.mode = Math.min(4, p * 4.999);
+          },
         });
+
+        if (window.matchMedia("(min-width: 768px)").matches) {
+          const chapter = gsap.timeline({
+            scrollTrigger: {
+              trigger: "#product",
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 0.35,
+            },
+          });
+          panels.forEach((panel, index) => {
+            if (index === 0) return;
+            chapter
+              .to(panels[index - 1], { opacity: 0, duration: 0.18 }, index - 0.36)
+              .to(panel, { opacity: 1, duration: 0.3 }, index - 0.06);
+          });
+        } else {
+          gsap.set(panels, { opacity: 1, y: 0, filter: "none", clipPath: "inset(0% 0% 0% 0%)" });
+        }
 
         // 6. Odometer stats, only once in view.
         gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
@@ -219,6 +234,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
             stage.dark = 0.96;
             stage.instrument = 0.28;
             stage.mode = 2;
+            stage.aurora = 0;
           },
         });
 
@@ -232,6 +248,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
             stage.dark = 1 - self.progress;
             stage.instrument = 0.2 * (1 - self.progress);
             stage.mode = 4;
+            stage.aurora = 0;
           },
         });
         gsap.from(".valley-inner", {

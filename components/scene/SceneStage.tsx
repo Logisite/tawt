@@ -1,8 +1,11 @@
 "use client";
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Bloom, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import Aurora from "./Aurora";
+import GlassPanel from "./GlassPanel";
 import { stage } from "./stage";
 
 const vertex = /* glsl */ `
@@ -244,14 +247,11 @@ function StageScene({ small }: { small: boolean }) {
   const plateMat = useRef<THREE.ShaderMaterial>(null);
   const lineMat = useRef<THREE.ShaderMaterial>(null);
   const glowMat = useRef<THREE.ShaderMaterial>(null);
-  const instrumentMat = useRef<THREE.ShaderMaterial>(null);
   const particleMat = useRef<THREE.ShaderMaterial>(null);
   const lineGroup = useRef<THREE.Group>(null);
-  const head = useRef<THREE.Mesh>(null);
   const cursor = useRef<THREE.Mesh>(null);
   const intro = useRef(0);
   const pointer = useMemo(() => new THREE.Vector2(0.5, 0.5), []);
-  const headPoint = useMemo(() => new THREE.Vector3(), []);
 
   const textures = useMemo(() => {
     for (const tex of [port, valley]) {
@@ -283,16 +283,6 @@ function StageScene({ small }: { small: boolean }) {
     [textures],
   );
 
-  const instrumentUniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uMode: { value: 0 },
-      uOpacity: { value: 1 },
-      uColor: { value: new THREE.Color("#e8b36a") },
-      uColor2: { value: new THREE.Color("#8fa3ad") },
-    }),
-    [],
-  );
   const particleUniforms = useMemo(
     () => ({
       uHead: { value: 0.1 },
@@ -314,13 +304,6 @@ function StageScene({ small }: { small: boolean }) {
       uHead: { value: 0.1 },
       uOpacity: { value: 0.95 },
       uColor: { value: new THREE.Color("#f4c987") },
-    }),
-    [],
-  );
-  const headUniforms = useMemo(
-    () => ({
-      uColor: { value: new THREE.Color("#fff1d6") },
-      uOpacity: { value: 0.9 },
     }),
     [],
   );
@@ -408,7 +391,7 @@ function StageScene({ small }: { small: boolean }) {
       u.uPan.value.x += (stage.pointerX * 0.014 - u.uPan.value.x) * 0.04;
       u.uPan.value.y += (stage.pointerY * 0.009 - u.uPan.value.y) * 0.04;
       u.uMix.value = stage.valley;
-      u.uDim.value += (stage.dark - u.uDim.value) * 0.14;
+      u.uDim.value = stage.dark;
       const zoom = 1.04 + stage.hero * 0.16 - stage.valley * 0.08;
       u.uZoom.value += (zoom - u.uZoom.value) * 0.05;
     }
@@ -428,23 +411,9 @@ function StageScene({ small }: { small: boolean }) {
       particleMat.current.uniforms.uOpacity.value = 1 - stage.valley * 0.95;
     }
 
-    if (instrumentMat.current) {
-      instrumentMat.current.uniforms.uTime.value = t;
-      instrumentMat.current.uniforms.uMode.value += (stage.mode - instrumentMat.current.uniforms.uMode.value) * 0.08;
-      instrumentMat.current.uniforms.uOpacity.value += (stage.instrument - instrumentMat.current.uniforms.uOpacity.value) * 0.06;
-    }
-
     if (lineGroup.current) {
       lineGroup.current.position.x += (stage.pointerX * 0.10 - lineGroup.current.position.x) * 0.05;
       lineGroup.current.position.y += (stage.pointerY * 0.06 - lineGroup.current.position.y) * 0.05;
-    }
-
-    if (head.current && curve) {
-      curve.getPointAt(lineHead, headPoint);
-      head.current.position.copy(headPoint);
-      const s = 0.14 + Math.sin(t * 2.2) * 0.018;
-      head.current.scale.setScalar(s);
-      head.current.visible = stage.valley < 0.9;
     }
 
     if (cursor.current) {
@@ -455,7 +424,11 @@ function StageScene({ small }: { small: boolean }) {
 
   return (
     <group>
-      <mesh scale={[viewport.width, viewport.height, 1]} position={[0, 0, 0]}>
+      <ambientLight intensity={0.45} />
+      <directionalLight position={[3, 4, 6]} intensity={2.2} color="#fff3df" />
+      <pointLight position={[-3, -1, 4]} intensity={10} distance={14} color="#7fd8ca" />
+
+      <mesh scale={[viewport.width * 1.25, viewport.height * 1.25, 1]} position={[0, 0, -0.2]}>
         <planeGeometry args={[1, 1]} />
         <shaderMaterial
           ref={plateMat}
@@ -466,18 +439,9 @@ function StageScene({ small }: { small: boolean }) {
         />
       </mesh>
 
-      <mesh scale={[viewport.width, viewport.height, 1]} position={[0, 0, 0.1]}>
-        <planeGeometry args={[1, 1]} />
-        <shaderMaterial
-          ref={instrumentMat}
-          vertexShader={vertex}
-          fragmentShader={instrumentFragment}
-          uniforms={instrumentUniforms}
-          transparent
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </mesh>
+      <group position={[0, 0, 0.05]}>
+        <Aurora />
+      </group>
 
       <group ref={lineGroup} position={[0, 0, 0.2]}>
         <mesh geometry={glowTube}>
@@ -513,20 +477,12 @@ function StageScene({ small }: { small: boolean }) {
             blending={THREE.AdditiveBlending}
           />
         </points>
-        <mesh ref={head} position={[0, 0, 0.02]}>
-          <circleGeometry args={[1, 24]} />
-          <shaderMaterial
-            vertexShader={glowVertex}
-            fragmentShader={glowFragment}
-            uniforms={headUniforms}
-            transparent
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-          />
-        </mesh>
       </group>
 
-      <mesh ref={cursor} position={[0, 0, 0.3]}>
+      <GlassPanel kind="glass" radius={28} tint="#0f1719" />
+      <GlassPanel kind="nav" radius={30} tint="#0e1618" />
+
+      <mesh ref={cursor} position={[0, 0, 0.4]}>
         <planeGeometry args={[0.55, 0.55]} />
         <shaderMaterial
           vertexShader={glowVertex}
@@ -563,6 +519,13 @@ export default function SceneStage() {
         <Suspense fallback={null}>
           <StageScene small={small} />
         </Suspense>
+        {!small && (
+          <EffectComposer multisampling={0}>
+            <Bloom intensity={0.55} luminanceThreshold={0.38} luminanceSmoothing={0.5} mipmapBlur />
+            <Noise opacity={0.035} />
+            <Vignette eskil={false} offset={0.22} darkness={0.72} />
+          </EffectComposer>
+        )}
       </Canvas>
     </div>
   );

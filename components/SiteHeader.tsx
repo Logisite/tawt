@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { stage } from "@/components/scene/stage";
 
 const MODULES = [
   { n: "01", title: "Route and cargo", body: "Port queues, vessel state, delay risk", href: "/docs/desk-modules#route-and-cargo" },
@@ -23,6 +24,10 @@ export default function SiteHeader() {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       if (progress.current) progress.current.style.transform = `scaleX(${value})`;
+      if (wrap.current) {
+        const rect = wrap.current.getBoundingClientRect();
+        stage.navRect = { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -57,10 +62,11 @@ export default function SiteHeader() {
         ref={wrap}
         className={`relative mx-auto flex h-14 max-w-6xl items-center gap-2 rounded-full border px-3 transition-all duration-500 sm:gap-4 sm:px-4 ${
           scrolled || open
-            ? "border-white/10 bg-[#0a0c0e]/78 shadow-[0_18px_60px_rgba(0,0,0,.5)] backdrop-blur-2xl"
-            : "border-white/[0.07] bg-[#0a0c0e]/35 backdrop-blur-xl"
-        }`}
+            ? "border-white/15 shadow-[0_18px_60px_rgba(0,0,0,.45)]"
+            : "border-white/[0.09]"
+        } max-md:bg-[#0a0c0e]/85 max-md:backdrop-blur-xl`}
       >
+
         <Link href="/" className="flex items-center gap-2.5 pl-1">
           <span className="text-[13px] font-semibold tracking-[0.22em] text-zinc-50">TAWT</span>
           <span className="hidden rounded-full border border-white/10 px-2 py-0.5 font-mono text-[9px] tracking-widest text-zinc-500 sm:inline">
