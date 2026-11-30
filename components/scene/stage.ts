@@ -8,6 +8,7 @@ export const stage = {
   dark: 0,
   valley: 0,
   aurora: 0,
+  glass: 0,
   instrument: 1,
   scrollVel: 0,
   pointerU: 0.5,

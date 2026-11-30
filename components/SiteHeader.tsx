@@ -54,62 +54,62 @@ export default function SiteHeader() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-px bg-white/[0.06]">
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-white/[0.06]">
         <div ref={progress} className="h-full origin-left bg-[var(--amber)]" style={{ transform: "scaleX(0)" }} />
       </div>
+
       <div
         ref={wrap}
-        className={`relative mx-auto flex h-14 max-w-6xl items-center gap-2 rounded-full border px-3 transition-all duration-500 sm:gap-4 sm:px-4 ${
-          scrolled || open
-            ? "border-white/15 shadow-[0_18px_60px_rgba(0,0,0,.45)]"
-            : "border-white/[0.09]"
-        } max-md:bg-[#0a0c0e]/85 max-md:backdrop-blur-xl`}
+        className={`relative border-b bg-transparent transition-colors duration-500 ${
+          scrolled || open ? "border-white/15" : "border-white/[0.08]"
+        } max-md:bg-[#080a0c]/92 max-md:backdrop-blur-xl`}
       >
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="text-[13px] font-semibold tracking-[0.22em] text-zinc-50">TAWT</span>
+            <span className="hidden rounded-full border border-white/15 px-2 py-0.5 font-mono text-[9px] tracking-widest text-zinc-400 sm:inline">
+              M08
+            </span>
+          </Link>
 
-        <Link href="/" className="flex items-center gap-2.5 pl-1">
-          <span className="text-[13px] font-semibold tracking-[0.22em] text-zinc-50">TAWT</span>
-          <span className="hidden rounded-full border border-white/10 px-2 py-0.5 font-mono text-[9px] tracking-widest text-zinc-500 sm:inline">
-            M08
-          </span>
-        </Link>
+          <nav className="ml-6 hidden items-center gap-1 text-[12px] md:flex">
+            <button
+              onClick={() => setOpen((value) => !value)}
+              aria-expanded={open}
+              aria-haspopup="true"
+              className={`flex items-center gap-1.5 px-3 py-2 transition-colors ${
+                open ? "text-zinc-50" : "text-zinc-400 hover:text-zinc-100"
+              }`}
+            >
+              Modules
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`}>
+                <path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.2" />
+              </svg>
+            </button>
+            <a href="/#proof" className="px-3 py-2 text-zinc-400 transition-colors hover:text-zinc-100">Evidence</a>
+            <Link href="/docs" className="px-3 py-2 text-zinc-400 transition-colors hover:text-zinc-100">Docs</Link>
+          </nav>
 
-        <nav className="ml-2 hidden items-center gap-1 text-[12px] md:flex">
           <button
             onClick={() => setOpen((value) => !value)}
+            className="ml-2 border-l border-white/10 pl-3 text-[12px] text-zinc-300 md:hidden"
             aria-expanded={open}
-            aria-haspopup="true"
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors ${
-              open ? "bg-white/[0.06] text-zinc-100" : "text-zinc-400 hover:text-zinc-100"
-            }`}
           >
             Modules
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`}>
-              <path d="M2 4l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.2" />
-            </svg>
           </button>
-          <a href="/#proof" className="rounded-full px-3 py-1.5 text-zinc-400 transition-colors hover:text-zinc-100">Evidence</a>
-          <Link href="/docs" className="rounded-full px-3 py-1.5 text-zinc-400 transition-colors hover:text-zinc-100">Docs</Link>
-        </nav>
 
-        <button
-          onClick={() => setOpen((value) => !value)}
-          className="ml-1 rounded-full border border-white/10 px-3 py-1.5 text-[12px] text-zinc-300 md:hidden"
-          aria-expanded={open}
-        >
-          Modules
-        </button>
-
-        <Link
-          href="/app"
-          className="orbit ml-auto inline-flex items-center gap-2 rounded-full bg-[var(--paper)] px-4 py-2 text-[12px] font-medium tracking-tight text-[#0b0b0c] transition-colors hover:bg-white sm:px-5"
-        >
-          Open the desk
-          <span aria-hidden className="text-[13px] leading-none">↗</span>
-        </Link>
+          <Link
+            href="/app"
+            className="orbit ml-auto inline-flex items-center gap-2 rounded-full bg-[var(--paper)] px-4 py-2 text-[12px] font-medium tracking-tight text-[#0b0b0c] transition-colors hover:bg-white sm:px-5"
+          >
+            Open the desk
+            <span aria-hidden className="text-[13px] leading-none">↗</span>
+          </Link>
+        </div>
 
         {open && (
-          <div className="glass-strong absolute left-0 right-0 top-[calc(100%+10px)] overflow-hidden rounded-2xl p-2 md:left-0 md:right-auto md:w-[400px]">
+          <div className="glass-strong absolute left-3 right-3 top-[calc(100%+2px)] overflow-hidden rounded-2xl p-2 md:left-6 md:right-auto md:w-[400px]">
             <div className="flex items-center justify-between px-3 py-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Five modules, one ledger</span>
               <span className="font-mono text-[10px] text-zinc-600">01 to 05</span>

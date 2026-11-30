@@ -58,7 +58,7 @@ export default function GlassPanel({
   useFrame(() => {
     const rect = kind === "nav" ? stage.navRect : stage.glassRect;
     if (!mesh.current) return;
-    const visible = Boolean(rect) && (kind === "nav" || stage.aurora > 0.02);
+    const visible = Boolean(rect) && (kind === "nav" || (stage.aurora > 0.02 && stage.glass > 0.5));
     mesh.current.visible = visible;
     if (!rect) return;
 

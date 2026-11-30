@@ -107,10 +107,10 @@ const RIBBONS: Array<{
   seed: number;
   warm: number;
 }> = [
-  { position: [0, 0.35, -3.2], rotation: [0, 0, 0.06], scale: [13.5, 6.2, 1], phase: 0.0, seed: 0.0, warm: 0.08 },
-  { position: [-1.8, 0.8, -1.8], rotation: [0.1, 0.18, -0.24], scale: [10.2, 4.6, 1], phase: 1.7, seed: 1.3, warm: 0.22 },
-  { position: [1.9, -0.35, -0.9], rotation: [-0.12, -0.2, 0.28], scale: [8.8, 3.8, 1], phase: 3.1, seed: 2.6, warm: 0.1 },
-  { position: [0.2, -1.0, 0.1], rotation: [0.18, 0.1, -0.08], scale: [7.4, 2.8, 1], phase: 4.4, seed: 3.9, warm: 0.36 },
+  { position: [0, 0.35, -3.2], rotation: [0, 0, 0.06], scale: [20, 10, 1], phase: 0.0, seed: 0.0, warm: 0.08 },
+  { position: [-1.8, 0.8, -1.8], rotation: [0.1, 0.18, -0.24], scale: [16, 8, 1], phase: 1.7, seed: 1.3, warm: 0.22 },
+  { position: [1.9, -0.35, -0.9], rotation: [-0.12, -0.2, 0.28], scale: [14, 7, 1], phase: 3.1, seed: 2.6, warm: 0.1 },
+  { position: [0.2, -1.0, 0.1], rotation: [0.18, 0.1, -0.08], scale: [12, 5, 1], phase: 4.4, seed: 3.9, warm: 0.36 },
 ];
 
 function Ribbon({
