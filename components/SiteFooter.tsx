@@ -31,7 +31,7 @@ const columns = [
 
 export default function SiteFooter() {
   return (
-    <footer id="desk" className="relative z-10 min-h-[100svh] overflow-hidden">
+    <footer id="desk" className="relative z-10 min-h-[100svh] overflow-hidden border-t border-white/10">
       <div className="valley-plate" style={{ backgroundImage: "url('/scene/valley-wide.webp')" }} aria-hidden />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-[#08090a] to-transparent" aria-hidden />
       <div className="hero-scrim" aria-hidden />
