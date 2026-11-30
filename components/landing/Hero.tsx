@@ -4,7 +4,7 @@ const HEADLINE = "Every trade, every receipt, one defensible decision.";
 
 export default function Hero() {
   return (
-    <div id="top" className="relative h-[190vh]">
+    <div id="top" className="relative h-[150vh]">
       <section className="sticky top-0 flex min-h-screen items-center overflow-hidden border-b border-zinc-900/70">
         <div className="aurora-fallback" aria-hidden />
         <div className="hero-scrim" aria-hidden />
