@@ -15,7 +15,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
     stage.mode = 0;
     stage.dark = 1;
     stage.valley = 0;
-    stage.aurora = 0.8;
+    stage.aurora = 0.55;
     stage.glass = 0;
     stage.instrument = 1;
   }, []);
@@ -63,7 +63,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           onUpdate: (self) => {
             stage.hero = self.progress;
             stage.dark = 1;
-            stage.aurora = 0.8;
+            stage.aurora = 0.5;
             stage.glass = 0;
           },
         });
@@ -121,7 +121,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           end: "bottom top",
           onUpdate: () => {
             stage.dark = 1;
-            stage.aurora = 0.55;
+            stage.aurora = 0.4;
             stage.mode = 0;
             stage.glass = 0;
           },
@@ -164,7 +164,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
             stage.dark = 1;
             stage.instrument = 0.7;
             stage.mode = 4;
-            stage.aurora = 0.6;
+            stage.aurora = 0.4;
             stage.glass = 0;
           },
         });
@@ -181,7 +181,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
           end: "bottom top",
           onUpdate: (self) => {
             const p = self.progress;
-            const fade = p < 0.14 ? 0.5 + 0.5 * (p / 0.14) : p > 0.86 ? 1 - 0.5 * ((p - 0.86) / 0.14) : 1;
+            const fade = p < 0.14 ? 0.4 + 0.45 * (p / 0.14) : p > 0.86 ? 0.85 - 0.45 * ((p - 0.86) / 0.14) : 0.85;
             stage.aurora = Math.max(0, Math.min(1, fade));
             stage.dark = 1;
             stage.mode = Math.min(4, p * 4.999);
@@ -252,7 +252,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
             stage.dark = 1;
             stage.instrument = 0.28;
             stage.mode = 2;
-            stage.aurora = 0.5;
+            stage.aurora = 0.3;
             stage.glass = 0;
           },
         });
@@ -267,7 +267,7 @@ export function useLandingMotion(root: RefObject<HTMLDivElement | null>) {
             stage.dark = 1 - self.progress;
             stage.instrument = 0.2 * (1 - self.progress);
             stage.mode = 4;
-            stage.aurora = 0.2 * (1 - self.progress);
+            stage.aurora = 0.15 * (1 - self.progress);
           },
         });
         gsap.from(".valley-inner", {

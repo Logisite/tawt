@@ -46,7 +46,7 @@ const ribbonFragment = /* glsl */ `
   float fbm(vec2 p) {
     float v = 0.0;
     float a = 0.5;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       v += a * noise(p);
       p *= 2.03;
       a *= 0.5;
@@ -55,21 +55,20 @@ const ribbonFragment = /* glsl */ `
   }
 
   void main() {
-    vec2 p = vUv * vec2(3.4, 1.8);
+    vec2 p = vUv * vec2(2.2, 1.2);
     float t = uTime * 0.075 + uSeed;
     float q = fbm(p + vec2(t, t * 0.55));
-    float n = fbm(p * 1.6 + vec2(q * 1.4, -t * 0.8));
-    float band = 0.38 + 0.62 * smoothstep(0.18, 0.82, n);
+    float n = fbm(p * 1.4 + vec2(q * 1.2, -t * 0.8));
+    float band = 0.5 + 0.5 * smoothstep(0.22, 0.8, n);
     float edge = smoothstep(0.0, 0.14, vUv.y) * (1.0 - smoothstep(0.86, 1.0, vUv.y));
     float endFade = smoothstep(0.0, 0.14, vUv.x) * (1.0 - smoothstep(0.86, 1.0, vUv.x));
 
     vec3 col = mix(uCold, uBright, smoothstep(0.14, 0.86, n));
     float warm = uWarm > 0.0 ? min(uWarm, 1.0) : 0.0;
     col = mix(col, uAccent, warm * smoothstep(0.5, 0.95, n + q * 0.4));
-    col *= 1.35 + n * 1.35;
+    col *= 1.0 + n * 0.9;
 
-    float alpha = band * edge * endFade * uIntensity * (0.5 + q * 0.42);
-    gl_FragColor = vec4(col * 0.9, band * edge * endFade * uIntensity * 0.32);
+    gl_FragColor = vec4(col * 0.75, band * edge * endFade * uIntensity * 0.24);
   }
 `;
 
@@ -234,9 +233,9 @@ export default function Aurora() {
       uTime: { value: 0 },
       uIntensity: { value: 0 },
       uWarm: { value: 0 },
-      uCold: { value: new THREE.Color("#1a6b78") },
-      uBright: { value: new THREE.Color("#b6fff0") },
-      uAccent: { value: new THREE.Color("#ffc27a") },
+      uCold: { value: new THREE.Color("#134c55") },
+      uBright: { value: new THREE.Color("#7fd8ca") },
+      uAccent: { value: new THREE.Color("#e8b36a") },
     }),
     [],
   );

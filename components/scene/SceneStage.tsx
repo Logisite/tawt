@@ -480,7 +480,6 @@ function StageScene({ small }: { small: boolean }) {
       </group>
 
       <GlassPanel kind="glass" radius={28} tint="#0f1719" />
-      <GlassPanel kind="nav" radius={0} tint="#0e1618" />
 
       <mesh ref={cursor} position={[0, 0, 0.4]}>
         <planeGeometry args={[0.55, 0.55]} />
@@ -521,7 +520,7 @@ export default function SceneStage() {
         </Suspense>
         {!small && (
           <EffectComposer multisampling={0}>
-            <Bloom intensity={0.55} luminanceThreshold={0.38} luminanceSmoothing={0.5} mipmapBlur />
+            <Bloom intensity={0.34} luminanceThreshold={0.52} luminanceSmoothing={0.5} mipmapBlur />
             <Noise opacity={0.035} />
             <Vignette eskil={false} offset={0.22} darkness={0.72} />
           </EffectComposer>
