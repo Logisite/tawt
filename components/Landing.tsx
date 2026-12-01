@@ -96,56 +96,52 @@ export default function Landing() {
       </header>
 
       <main>
-        <Shell>
-          <section className="pt-3">
-            <div data-hero className="t-panel flex min-h-[calc(100svh-6rem)] flex-col justify-end px-5 pb-8 pt-14 sm:px-10 sm:pb-10 lg:px-14">
-              <FlowField />
-              <div className="relative z-10 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-14">
-                <div>
-                  <p className="t-eyebrow">Telegraph Hackathon Season II · Mission 08 · Commodities</p>
-                  <h1 className="t-display-xl mt-5 max-w-[15ch] text-[var(--t-ink)]">
-                    Every trade, every receipt, one defensible decision.
-                  </h1>
-                  <p className="mt-6 max-w-[48ch] text-[17px] leading-[1.58] text-[var(--t-soft)]">
-                    Tawt buys freight, weather, counterparty, price and power intelligence through
-                    Telegraph, then prices one paper copper trade. The decision, the cost of the
-                    intelligence and the receipt behind every input arrive together.
-                  </p>
-                  <div className="mt-8 flex flex-wrap items-center gap-4">
-                    <Link href="/app" className="t-btn t-btn-ink t-btn-lg">Open the desk</Link>
-                    <Link href="/docs" className="t-arrowlink">
-                      Read the docs <span aria-hidden>→</span>
-                    </Link>
-                  </div>
-                  <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--t-line)] pt-5 font-mono text-[11.5px] text-[var(--t-mute)]">
-                    <div><dt className="inline">run </dt><dd className="inline text-[var(--t-soft)]">417431ea</dd></div>
-                    <div><dt className="inline">paid calls </dt><dd className="inline text-[var(--t-soft)]">14</dd></div>
-                    <div><dt className="inline">spend </dt><dd className="inline text-[var(--t-soft)]">$0.07 of $0.50</dd></div>
-                    <div><dt className="inline">tests </dt><dd className="inline text-[var(--t-soft)]">37</dd></div>
-                  </dl>
+        {/* 1. Dark. The trade and its receipt. */}
+        <section className="relative overflow-hidden bg-[#0b0c0e] text-[#f4f2ec]">
+          <FlowField />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#0b0c0e]/90" />
+          <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1360px] flex-col justify-end px-4 pb-9 pt-16 sm:px-7 sm:pb-12">
+            <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-14">
+              <div>
+                <p className="t-eyebrow text-[#8f8a7f]">Telegraph Hackathon Season II · Mission 08 · Commodities</p>
+                <h1 className="t-display-xl mt-5 max-w-[15ch] text-[#f7f5ef]">
+                  Every trade, every receipt, one defensible decision.
+                </h1>
+                <p className="mt-6 max-w-[48ch] text-[17px] leading-[1.58] text-[#b8b3a8]">
+                  Tawt buys freight, weather, counterparty, price and power intelligence through
+                  Telegraph, then prices one paper copper trade. The decision, the cost of the
+                  intelligence and the receipt behind every input arrive together.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-4">
+                  <Link href="/app" className="t-btn t-btn-lg bg-[#f4f2ec] text-[#12110f] hover:bg-white">Open the desk</Link>
+                  <Link href="/docs" className="t-arrowlink text-[#f4f2ec]">
+                    Read the docs <span aria-hidden>→</span>
+                  </Link>
                 </div>
-                <div className="flex justify-start lg:justify-end">
-                  <Receipt />
-                </div>
+                <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/12 pt-5 font-mono text-[11.5px] text-[#8f8a7f]">
+                  <div><dt className="inline">run </dt><dd className="inline text-[#c9c4b8]">417431ea</dd></div>
+                  <div><dt className="inline">paid calls </dt><dd className="inline text-[#c9c4b8]">14</dd></div>
+                  <div><dt className="inline">spend </dt><dd className="inline text-[#c9c4b8]">$0.07 of $0.50</dd></div>
+                  <div><dt className="inline">tests </dt><dd className="inline text-[#c9c4b8]">37</dd></div>
+                </dl>
+              </div>
+              <div className="flex justify-start lg:justify-end">
+                <Receipt />
               </div>
             </div>
-          </section>
-
-          <section aria-label="Modules live in the desk" className="mt-3">
-            <div className="flex flex-wrap gap-2">
+            <div className="mt-9 flex flex-wrap gap-2">
               {["Route and cargo", "Weather and risk", "Counterparty", "Price and spread", "Power and compute"].map((name, i) => (
-                <div key={name} className="t-chip">
-                  <span className="font-mono text-[10px] text-[var(--t-faint)]">0{i + 1}</span>
+                <div key={name} className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 text-[12px] font-medium text-[#c9c4b8]">
+                  <span className="font-mono text-[10px] text-[#7c776c]">0{i + 1}</span>
                   <span>{name}</span>
                 </div>
               ))}
-              <div className="t-chip shrink-0 border-transparent bg-transparent text-[var(--t-faint)]">
-                one trade card
-              </div>
+              <div className="inline-flex min-h-8 items-center px-2 text-[12px] text-[#7c776c]">one trade card</div>
             </div>
-          </section>
-        </Shell>
+          </div>
+        </section>
 
+        {/* 2. Light. Why evidence first. */}
         <section id="how" className="scroll-mt-20 pb-6 pt-24 sm:pt-32">
           <Shell>
             <div className="mx-auto max-w-[900px] text-center">
@@ -185,27 +181,28 @@ export default function Landing() {
           </Shell>
         </section>
 
-        <section className="pt-16 sm:pt-24">
+        {/* 3. Dark. A dashboard against Tawt. */}
+        <section className="bg-[#0e0f10] py-20 text-[#f4f2ec] sm:py-24">
           <Shell>
             <div className="grid gap-3 md:grid-cols-2">
-              <div className="t-tile flex flex-col p-7 sm:p-10">
-                <p className="text-[13px] font-medium text-[var(--t-soft)]">A dashboard</p>
-                <p className="mt-1 text-[14px] text-[var(--t-mute)]">Numbers with no purchase behind them</p>
-                <p className="mt-8 text-[22px] leading-snug tracking-[-0.015em] text-[var(--t-ink)] sm:text-[25px]">
+              <div className="flex flex-col rounded-[18px] bg-[#17181b] p-7 sm:p-10">
+                <p className="text-[13px] font-medium text-[#c9c4b8]">A dashboard</p>
+                <p className="mt-1 text-[14px] text-[#8f8a7f]">Numbers with no purchase behind them</p>
+                <p className="mt-8 text-[22px] leading-snug tracking-[-0.015em] text-[#f4f2ec] sm:text-[25px]">
                   You see a price. You cannot say who sold it, when, or what it cost.
                 </p>
-                <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-[var(--t-mute)]">
+                <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-[#a8a399]">
                   When the trade moves against you, there is nothing to audit and nothing to show
                   the desk that approved it.
                 </p>
               </div>
-              <div className="t-panel-flat flex flex-col border-[var(--t-line-strong)] p-7 sm:p-10">
-                <p className="text-[13px] font-medium text-[var(--t-seal)]">Tawt</p>
-                <p className="mt-1 text-[14px] text-[var(--t-mute)]">Evidence with a price</p>
-                <p className="mt-8 text-[22px] leading-snug tracking-[-0.015em] text-[var(--t-ink)] sm:text-[25px]">
+              <div className="flex flex-col rounded-[18px] border border-white/15 p-7 sm:p-10">
+                <p className="text-[13px] font-medium text-[#7fc3a1]">Tawt</p>
+                <p className="mt-1 text-[14px] text-[#8f8a7f]">Evidence with a price</p>
+                <p className="mt-8 text-[22px] leading-snug tracking-[-0.015em] text-[#f4f2ec] sm:text-[25px]">
                   You see a decision. You can say what it cost, and verify every input.
                 </p>
-                <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-[var(--t-mute)]">
+                <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-[#a8a399]">
                   Fourteen paid calls, one card, seven signal hashes. Any one of them resolves at the
                   Telegraph devnode.
                 </p>
@@ -214,25 +211,18 @@ export default function Landing() {
           </Shell>
         </section>
 
-        <section className="pt-20 sm:pt-28">
+        {/* 4. Light. The desk. */}
+        <section className="pt-20 sm:pt-24">
           <Shell>
-            <div className="t-panel t-panel-dark px-5 py-12 sm:px-10 sm:py-16">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    "radial-gradient(58% 60% at 86% 112%, rgba(156,90,23,0.30), transparent 70%), radial-gradient(48% 52% at 8% -8%, rgba(44,103,72,0.20), transparent 70%)",
-                }}
-              />
+            <div className="t-panel px-5 py-12 sm:px-10 sm:py-16">
               <div className="relative mx-auto max-w-[760px] text-center">
-                <h2 className="t-display-l text-[#f7f5ef]">The desk, from the first call to the verdict</h2>
-                <p className="mx-auto mt-5 max-w-[54ch] text-[16.5px] leading-[1.6] text-[#b8b3a8] sm:text-[18px]">
+                <h2 className="t-display-l text-[var(--t-ink)]">The desk, from the first call to the verdict</h2>
+                <p className="mx-auto mt-5 max-w-[54ch] text-[16.5px] leading-[1.6] text-[var(--t-mute)] sm:text-[18px]">
                   Pick a trade, set a budget, and watch each module come back with a receipt or a
                   refusal. The card appears when the money is spent, not before.
                 </p>
               </div>
-              <div className="relative mx-auto mt-10 max-w-[1080px] overflow-hidden rounded-[18px] border border-white/12 bg-[#08090a]">
+              <div className="relative mx-auto mt-10 max-w-[1080px] overflow-hidden rounded-[18px] border border-[var(--t-line-strong)] bg-[#08090a]">
                 <div className="relative aspect-[16/11] sm:aspect-auto">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -242,22 +232,22 @@ export default function Landing() {
                   />
                 </div>
               </div>
-              <dl className="relative mx-auto mt-8 grid max-w-[1080px] grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-white/12 bg-white/10 md:grid-cols-4">
+              <dl className="relative mx-auto mt-8 grid max-w-[1080px] grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-[var(--t-line)] bg-[var(--t-line)] md:grid-cols-4">
                 {[
                   ["14", "paid calls"],
                   ["$0.07", "of a $0.50 budget"],
                   ["7", "signal hashes"],
                   ["1", "trade card"],
                 ].map(([value, label]) => (
-                  <div key={label} className="bg-[#111214] p-5">
-                    <dd className="tnum text-[24px] font-light text-[#f4f2ec]">{value}</dd>
-                    <dt className="mt-1 text-[12px] text-[#9a958a]">{label}</dt>
+                  <div key={label} className="bg-[var(--t-panel)] p-5">
+                    <dd className="tnum text-[24px] font-light text-[var(--t-ink)]">{value}</dd>
+                    <dt className="mt-1 text-[12px] text-[var(--t-mute)]">{label}</dt>
                   </div>
                 ))}
               </dl>
               <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4">
-                <Link href="/app" className="t-btn t-btn-lg bg-[#f4f2ec] text-[#12110f] hover:bg-white">Run the desk</Link>
-                <a href="https://tawt-plum.vercel.app/demo-desk.webm" className="t-arrowlink text-[#f4f2ec]">
+                <Link href="/app" className="t-btn t-btn-ink t-btn-lg">Run the desk</Link>
+                <a href="https://tawt-plum.vercel.app/demo-desk.webm" className="t-arrowlink">
                   Watch the 38 second run <span aria-hidden>→</span>
                 </a>
               </div>
@@ -265,46 +255,47 @@ export default function Landing() {
           </Shell>
         </section>
 
-        <section id="modules" className="scroll-mt-20 py-20 sm:py-28">
+        {/* 5. Dark. The five modules. */}
+        <section id="modules" className="mt-20 scroll-mt-20 bg-[#0b0c0e] py-20 text-[#f4f2ec] sm:mt-24 sm:py-28">
           <Shell>
             <div className="max-w-[720px]">
-              <h2 className="t-display-l text-[var(--t-ink)]">Five modules, one card</h2>
-              <p className="mt-5 max-w-[56ch] text-[17px] leading-[1.6] text-[var(--t-mute)] sm:text-[19px]">
+              <h2 className="t-display-l text-[#f7f5ef]">Five modules, one card</h2>
+              <p className="mt-5 max-w-[56ch] text-[17px] leading-[1.6] text-[#b8b3a8] sm:text-[19px]">
                 Each module plans its own calls, caps every call at one cent and writes to the same
                 ledger. The card is assembled from what actually came back.
               </p>
             </div>
             <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {MODULES.map((m) => (
-                <div key={m.title} className="t-tile flex min-h-[210px] flex-col p-6">
+                <div key={m.title} className="flex min-h-[210px] flex-col rounded-[18px] bg-[#17181b] p-6">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[16.5px] leading-snug tracking-[-0.01em] text-[var(--t-ink)]">{m.title}</span>
+                    <span className="text-[16.5px] leading-snug tracking-[-0.01em] text-[#f4f2ec]">{m.title}</span>
                     <span
                       className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] ${
                         m.ok
-                          ? "border-[var(--t-seal)]/25 bg-[var(--t-seal-soft)] text-[var(--t-seal)]"
-                          : "border-[var(--t-line-strong)] text-[var(--t-faint)]"
+                          ? "border-[#7fc3a1]/30 bg-[#7fc3a1]/10 text-[#7fc3a1]"
+                          : "border-white/15 text-[#8f8a7f]"
                       }`}
                     >
                       {m.ok ? "receipt" : "no quote"}
                     </span>
                   </div>
-                  <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--t-mute)]">{m.line}</p>
-                  <p className="mt-auto border-t border-[var(--t-line)] pt-4 text-[13px] leading-relaxed text-[var(--t-soft)]">
+                  <p className="mt-3 text-[13.5px] leading-relaxed text-[#a8a399]">{m.line}</p>
+                  <p className="mt-auto border-t border-white/10 pt-4 text-[13px] leading-relaxed text-[#c9c4b8]">
                     {m.result}
                   </p>
                 </div>
               ))}
-              <div className="t-panel-flat flex min-h-[210px] flex-col justify-between border-[var(--t-line-strong)] p-6">
-                <p className="text-[16.5px] leading-snug tracking-[-0.01em] text-[var(--t-ink)]">
+              <div className="flex min-h-[210px] flex-col justify-between rounded-[18px] border border-white/15 p-6">
+                <p className="text-[16.5px] leading-snug tracking-[-0.01em] text-[#f4f2ec]">
                   Nothing here is inferred from a screenshot.
                 </p>
                 <div>
-                  <p className="text-[13.5px] leading-relaxed text-[var(--t-mute)]">
+                  <p className="text-[13.5px] leading-relaxed text-[#a8a399]">
                     The evidence engine scores only returned fields. Missing inputs lower
                     completeness and stay visible on the card.
                   </p>
-                  <Link href="/docs/desk-modules" className="t-arrowlink mt-4 text-[13.5px]">
+                  <Link href="/docs/desk-modules" className="t-arrowlink mt-4 text-[13.5px] text-[#f4f2ec]">
                     How the modules work <span aria-hidden>→</span>
                   </Link>
                 </div>
@@ -313,7 +304,8 @@ export default function Landing() {
           </Shell>
         </section>
 
-        <section id="power" className="scroll-mt-20 pb-20 sm:pb-28">
+        {/* 6. Light. Power. */}
+        <section id="power" className="scroll-mt-20 py-20 sm:py-28">
           <Shell>
             <div className="t-panel px-5 py-8 sm:px-10 sm:py-12">
               <div className="flex flex-wrap items-end justify-between gap-6">
@@ -365,32 +357,32 @@ export default function Landing() {
           </Shell>
         </section>
 
-        <section className="pb-20 sm:pb-28">
+        {/* 7. Dark. The API. */}
+        <section className="bg-[#0e0f10] py-20 text-[#f4f2ec] sm:py-24">
           <Shell>
-            <div className="t-panel t-panel-dark px-5 py-12 sm:px-10 sm:py-16">
-              <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center">
-                <div>
-                  <h2 className="t-display-l max-w-[14ch] text-[#f7f5ef]">One endpoint, one stream of events</h2>
-                  <p className="mt-5 max-w-[46ch] text-[16.5px] leading-[1.6] text-[#b8b3a8] sm:text-[18px]">
-                    The desk is a planner and an evidence engine behind a single route. Post a trade
-                    and a budget, read ndjson as the money goes out, and keep the final card.
-                  </p>
-                  <div className="mt-8 flex flex-wrap items-center gap-4">
-                    <Link href="/docs" className="t-btn bg-[#f4f2ec] text-[#12110f] hover:bg-white">Read the docs</Link>
-                    <a href="https://github.com/Logisite/tawt" className="t-arrowlink text-[#f4f2ec]">
-                      Source on GitHub <span aria-hidden>→</span>
-                    </a>
-                  </div>
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center">
+              <div>
+                <h2 className="t-display-l max-w-[14ch] text-[#f7f5ef]">One endpoint, one stream of events</h2>
+                <p className="mt-5 max-w-[46ch] text-[16.5px] leading-[1.6] text-[#b8b3a8] sm:text-[18px]">
+                  The desk is a planner and an evidence engine behind a single route. Post a trade
+                  and a budget, read ndjson as the money goes out, and keep the final card.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-4">
+                  <Link href="/docs" className="t-btn bg-[#f4f2ec] text-[#12110f] hover:bg-white">Read the docs</Link>
+                  <a href="https://github.com/Logisite/tawt" className="t-arrowlink text-[#f4f2ec]">
+                    Source on GitHub <span aria-hidden>→</span>
+                  </a>
                 </div>
-                <pre className="min-w-0 overflow-x-auto rounded-[16px] border border-white/12 bg-[#08090a] p-5 font-mono text-[11.5px] leading-[1.7] text-[#c9c4b8] sm:p-6">
-                  <code>{SNIPPET}</code>
-                </pre>
               </div>
+              <pre className="min-w-0 overflow-x-auto rounded-[16px] border border-white/12 bg-[#08090a] p-5 font-mono text-[11.5px] leading-[1.7] text-[#c9c4b8] sm:p-6">
+                <code>{SNIPPET}</code>
+              </pre>
             </div>
           </Shell>
         </section>
 
-        <section id="evidence" className="scroll-mt-20 pb-20 sm:pb-28">
+        {/* 8. Light. What is not invented, and the close. */}
+        <section id="evidence" className="scroll-mt-20 py-20 sm:py-28">
           <Shell>
             <div className="grid gap-12 lg:grid-cols-[1fr_2fr]">
               <div>
@@ -406,12 +398,7 @@ export default function Landing() {
                 ))}
               </div>
             </div>
-          </Shell>
-        </section>
-
-        <section className="pb-10">
-          <Shell>
-            <div className="t-panel-flat flex flex-col items-start justify-between gap-6 border-[var(--t-line-strong)] p-7 sm:flex-row sm:items-center sm:p-10">
+            <div className="mt-16 flex flex-col items-start justify-between gap-6 border-t border-[var(--t-line)] pt-10 sm:flex-row sm:items-center">
               <div>
                 <p className="t-display-m max-w-[20ch] text-[var(--t-ink)]">Open the desk. Run one trade. Keep the receipts.</p>
                 <p className="mt-2 text-[14px] text-[var(--t-mute)]">Paper positions, testnet spend, a live run in under a minute.</p>
@@ -425,7 +412,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="relative mt-10 overflow-hidden bg-[#0e0f10] text-[#f4f2ec]">
+      <footer className="relative overflow-hidden bg-[#0e0f10] text-[#f4f2ec]">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.34]"
