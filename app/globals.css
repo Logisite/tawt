@@ -766,3 +766,22 @@ body {
   border-color: rgba(255, 255, 255, 0.12);
   color: #f4f2ec;
 }
+
+/* Slanted edges between the dark and light screens, so a band that does not
+   end on the fold still reads as a deliberate cut rather than a mismatch. */
+.band-slant-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 72px), 0 100%);
+}
+.band-slant {
+  clip-path: polygon(0 72px, 100% 0, 100% calc(100% - 72px), 0 100%);
+}
+@media (max-width: 640px) {
+  .band-slant-bottom { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%); }
+  .band-slant { clip-path: polygon(0 44px, 100% 0, 100% calc(100% - 44px), 0 100%); }
+}
+.band-slant-top {
+  clip-path: polygon(0 72px, 100% 0, 100% 100%, 0 100%);
+}
+@media (max-width: 640px) {
+  .band-slant-top { clip-path: polygon(0 44px, 100% 0, 100% 100%, 0 100%); }
+}

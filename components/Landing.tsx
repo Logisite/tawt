@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CURVE } from "@/components/landing/data";
 import FlowField from "@/components/site/FlowField";
+import PowerCurve from "@/components/site/PowerCurve";
 import { Receipt, ReceiptStream } from "@/components/site/Receipt";
 
 const MODULES = [
@@ -51,14 +51,6 @@ const GROUND = [
   },
 ];
 
-const W = 1000;
-const H = 210;
-const LO = 39.2;
-const HI = 50.4;
-const x = (index: number) => (index / 23) * (W - 24) + 12;
-const y = (value: number) => 12 + ((HI - value) / (HI - LO)) * (H - 40);
-const points = CURVE.map((value, index) => `${x(index)},${y(value)}`).join(" ");
-
 const SNIPPET = `# plan, buy and price one paper trade
 curl -X POST https://tawt-plum.vercel.app/api/runs \\
   -H 'content-type: application/json' \\
@@ -97,7 +89,7 @@ export default function Landing() {
 
       <main>
         {/* 1. Dark. The trade and its receipt. */}
-        <section className="relative overflow-hidden bg-[#0b0c0e] text-[#f4f2ec]">
+        <section className="band-slant-bottom relative overflow-hidden bg-[#0b0c0e] pb-24 text-[#f4f2ec] sm:pb-28">
           <FlowField />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#0b0c0e]/90" />
           <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1360px] flex-col justify-end px-4 pb-9 pt-16 sm:px-7 sm:pb-12">
@@ -182,7 +174,7 @@ export default function Landing() {
         </section>
 
         {/* 3. Dark. A dashboard against Tawt. */}
-        <section className="bg-[#0e0f10] py-20 text-[#f4f2ec] sm:py-24">
+        <section className="band-slant bg-[#0e0f10] pb-28 pt-32 text-[#f4f2ec] sm:pb-32 sm:pt-36">
           <Shell>
             <div className="grid gap-3 md:grid-cols-2">
               <div className="flex flex-col rounded-[18px] bg-[#17181b] p-7 sm:p-10">
@@ -256,7 +248,7 @@ export default function Landing() {
         </section>
 
         {/* 5. Dark. The five modules. */}
-        <section id="modules" className="mt-20 scroll-mt-20 bg-[#0b0c0e] py-20 text-[#f4f2ec] sm:mt-24 sm:py-28">
+        <section id="modules" className="band-slant scroll-mt-20 bg-[#0b0c0e] pb-28 pt-32 text-[#f4f2ec] sm:pb-32 sm:pt-36">
           <Shell>
             <div className="max-w-[720px]">
               <h2 className="t-display-l text-[#f7f5ef]">Five modules, one card</h2>
@@ -323,22 +315,7 @@ export default function Landing() {
                   <span>hash break even $43.73</span>
                 </div>
               </div>
-              <svg viewBox={`0 0 ${W} ${H}`} className="mt-9 w-full" role="img" aria-label="Day ahead NP15 curve against the hash break even">
-                {CURVE.map((value, index) => (
-                  <rect
-                    key={index}
-                    x={x(index) - 8}
-                    y={Math.min(y(value), y(43.73))}
-                    width="16"
-                    height={Math.max(2, Math.abs(y(value) - y(43.73)))}
-                    rx="2"
-                    fill={value > 43.73 ? "#9c5a17" : "#2c6748"}
-                    opacity="0.5"
-                  />
-                ))}
-                <polyline points={points} fill="none" stroke="#12110f" strokeWidth="2.4" strokeLinejoin="round" />
-                <line x1="12" x2={W - 12} y1={y(43.73)} y2={y(43.73)} stroke="#9c5a17" strokeWidth="1.6" strokeDasharray="7 6" />
-              </svg>
+              <PowerCurve />
               <div className="mt-2 flex justify-between font-mono text-[10.5px] text-[var(--t-faint)]">
                 <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
               </div>
@@ -358,7 +335,7 @@ export default function Landing() {
         </section>
 
         {/* 7. Dark. The API. */}
-        <section className="bg-[#0e0f10] py-20 text-[#f4f2ec] sm:py-24">
+        <section className="band-slant bg-[#0e0f10] pb-28 pt-32 text-[#f4f2ec] sm:pb-32 sm:pt-36">
           <Shell>
             <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center">
               <div>
@@ -412,14 +389,14 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="relative overflow-hidden bg-[#0e0f10] text-[#f4f2ec]">
+      <footer className="band-slant-top relative overflow-hidden bg-[#0e0f10] text-[#f4f2ec]">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.34]"
           style={{ backgroundImage: "url('/scene/valley-wide.webp')" }}
         />
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0e0f10]/80 via-[#0e0f10]/55 to-[#0e0f10]" />
-        <div className="relative mx-auto max-w-[1360px] px-4 pb-8 pt-16 sm:px-7 sm:pt-20">
+        <div className="relative mx-auto max-w-[1360px] px-4 pb-8 pt-24 sm:px-7 sm:pt-28">
           <div className="max-w-[760px]">
             <p className="text-[12px] uppercase tracking-[0.16em] text-[#8f8a7f]">Tawt</p>
             <p className="t-display-l mt-4 max-w-[18ch] text-[#f7f5ef]">
