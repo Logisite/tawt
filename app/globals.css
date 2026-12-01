@@ -489,3 +489,280 @@ body {
     border: 0;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Tawt site. Paper ground, ink type, one luminous field, receipts.
+   Scoped to .tawt-site so the app and docs keep their dark theme.
+   --------------------------------------------------------------------------- */
+
+.tawt-site {
+  --t-paper: #f4f0e7;
+  --t-panel: #fffdf8;
+  --t-surface: #efe9dd;
+  --t-surface-2: #e8e1d3;
+  --t-ink: #12110f;
+  --t-soft: #34312c;
+  --t-mute: #6a6459;
+  --t-faint: #857e72;
+  --t-line: #e5dfd3;
+  --t-line-strong: #cfc7b7;
+  --t-seal: #2c6748;
+  --t-seal-soft: #e9f0ea;
+  --t-copper: #9c5a17;
+  --t-copper-soft: #f7ead7;
+  --f-a: #fdfbf6;
+  --f-b: #f4ebdb;
+  --f-c: #e9e2d3;
+  --f-hi: #ffffff;
+  --f-mid: #f6eedf;
+  --f-deep: #e3dccd;
+  --f-g1: #cfe2d6;
+  --f-g2: #ead9bf;
+
+  background: var(--t-paper);
+  color: var(--t-ink);
+}
+
+.tawt-site ::selection {
+  background: #f2ddc0;
+  color: var(--t-ink);
+}
+
+.tawt-site a,
+.tawt-site button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.t-display-xl {
+  font-weight: 300;
+  font-size: clamp(40px, 5.1vw, 74px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.t-display-l {
+  font-weight: 300;
+  font-size: clamp(31px, 3.3vw, 46px);
+  line-height: 1.06;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+.t-display-m {
+  font-weight: 300;
+  font-size: clamp(25px, 2.5vw, 33px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.t-eyebrow {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--t-mute);
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Panels and tiles */
+.t-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  isolation: isolate;
+  background: var(--t-panel);
+  border: 1px solid var(--t-line);
+}
+.t-panel-flat {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--t-panel);
+  border: 1px solid var(--t-line);
+}
+.t-tile {
+  background: var(--t-surface);
+  border-radius: 18px;
+}
+.t-hair {
+  border-color: var(--t-line);
+}
+
+/* The one luminous field */
+.t-field {
+  position: absolute;
+  inset: -14%;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(46px);
+  background:
+    radial-gradient(60% 70% at 88% 102%, var(--f-g1) 0%, transparent 70%),
+    radial-gradient(44% 58% at 104% 44%, var(--f-g2) 0%, transparent 72%),
+    radial-gradient(58% 38% at 40% 112%, var(--f-g2) 0%, transparent 72%),
+    radial-gradient(44% 56% at 58% 80%, var(--f-mid) 0%, transparent 70%),
+    radial-gradient(50% 60% at 18% 22%, var(--f-hi) 0%, transparent 70%),
+    radial-gradient(36% 42% at 66% 26%, var(--f-hi) 0%, transparent 70%),
+    linear-gradient(135deg, var(--f-a) 0%, var(--f-b) 55%, var(--f-c) 100%);
+}
+.t-field-soft {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(38px);
+  background:
+    radial-gradient(42% 46% at 92% 96%, color-mix(in srgb, var(--f-g1) 85%, transparent) 0%, transparent 70%),
+    radial-gradient(36% 40% at 100% 40%, color-mix(in srgb, var(--f-g2) 75%, transparent) 0%, transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .t-field-drift {
+    animation: t-drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes t-drift {
+    from { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
+    to { transform: translate3d(1.5%, 1.5%, 0) scale(1.06); }
+  }
+}
+
+/* Buttons, links, chips */
+.t-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.t-btn:active { transform: scale(0.985); }
+.t-btn-lg { height: 3rem; padding: 0 1.5rem; font-size: 15px; }
+.t-btn-ink { background: var(--t-ink); color: #fbf9f4; }
+.t-btn-ink:hover { background: #2b2822; }
+.t-btn-quiet { background: transparent; color: var(--t-ink); }
+.t-btn-quiet:hover { background: var(--t-surface); }
+.t-arrowlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--t-ink);
+}
+.t-arrowlink > span[aria-hidden] { transition: transform 0.2s ease; }
+.t-arrowlink:hover > span[aria-hidden] { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) {
+  .t-arrowlink:hover > span[aria-hidden] { transform: none; }
+  .t-field-drift { animation: none; }
+}
+.t-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--t-line);
+  background: var(--t-panel);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--t-soft);
+}
+
+/* The receipt */
+.t-receipt {
+  --tooth: 8px;
+  --edge: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tooth)) var(--tooth) repeat-x;
+  --body: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat;
+  background: var(--t-panel);
+  border: 1px solid var(--t-line);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  -webkit-mask: var(--edge), var(--body);
+  mask: var(--edge), var(--body);
+  filter: drop-shadow(0 18px 26px rgba(18, 17, 15, 0.09));
+}
+
+/* Receipt stream */
+.t-stream {
+  position: relative;
+  height: 184px;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.t-track {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  padding-left: 14px;
+}
+.t-half { position: absolute; inset: 0; }
+.t-half-in { clip-path: inset(0 50% 0 0); }
+.t-half-out { clip-path: inset(0 0 0 50%); }
+.t-slab {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 50%;
+  width: 124px;
+  transform: translateX(-50%);
+  border-radius: 20px;
+  border: 1px solid var(--t-line-strong);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f1e6 100%);
+  box-shadow: 0 22px 50px -26px rgba(18, 17, 15, 0.4), inset 0 1px 0 #fff;
+  overflow: hidden;
+  z-index: 2;
+}
+.t-slab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 49.6%, rgba(156, 90, 23, 0.22) 50%, transparent 50.4%),
+    radial-gradient(70% 50% at 50% 100%, rgba(234, 217, 191, 0.9), transparent 76%);
+}
+.t-card {
+  flex: none;
+  width: 232px;
+  height: 124px;
+  border-radius: 16px;
+  background: var(--t-panel);
+  border: 1px solid var(--t-line);
+  box-shadow: 0 12px 26px -20px rgba(18, 17, 15, 0.35);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .t-move { animation: t-stream 44s linear infinite; }
+  @keyframes t-stream {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+  }
+}
+@media (max-width: 640px) {
+  .t-slab { width: 78px; }
+  .t-card { width: 196px; height: 116px; }
+  .t-stream { height: 168px; }
+}
+
+/* Dark panels on the paper site. Unlayered so they beat .t-panel's own ground,
+   which Tailwind utilities cannot do from a layer. */
+.t-panel-dark {
+  background: #0e0f10;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f4f2ec;
+}
