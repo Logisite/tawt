@@ -4,6 +4,11 @@
 
 One desk, one proposed trade, five connected modules. The buyer sees the decision, the evidence and the price of that evidence together.
 
+- Live site: https://tawt-plum.vercel.app
+- Public repo: https://github.com/Logisite/tawt
+- Live desk: https://tawt-plum.vercel.app/app
+- Docs: https://tawt-plum.vercel.app/docs
+
 - Hackathon: Telegraph Hackathon Season II
 - Track: Apps and Agents
 - Mission: 08, Commodities
@@ -69,17 +74,11 @@ pnpm build
 
 | File | What it covers |
 | --- | --- |
-| `docs/PRODUCT.md` | Buyer, modules and decision math |
-| `docs/TECHNICAL.md` | Engine, purchase policy, data model and failure modes |
-| `docs/UI.md` | Screen layout and states |
-| `docs/E2E.md` | Tests, live runs and acceptance gates |
-| `docs/SUBMISSION.md` | Deliverables, rubric and risk register |
-| `docs/TELEGRAPH-INTENTS.md` | Intents, schemas, miners and costs |
-| `docs/OPEN-QUESTIONS.md` | Resolved findings and remaining unknowns |
-| `docs/PLAN.md` | Build order |
-| `docs/probe.md` | Verbatim paid probe evidence |
+| `docs/SUBMISSION.md` | Submission copy, links and disclosure |
+| `docs/PROOF.md` | The live run, receipt hashes and module state |
+| `/docs` | Product, desk modules, allocation math and receipts |
 
-The public documentation site lives at `/docs`.
+The deployed documentation site is the source of truth for product and engine behaviour.
 
 ## Demo
 
