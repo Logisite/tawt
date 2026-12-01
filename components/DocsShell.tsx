@@ -122,7 +122,7 @@ export default function DocsShell({
       </nav>
 
       <div className="mx-auto flex max-w-[1400px]">
-        <aside className="hidden w-60 shrink-0 border-r border-zinc-800/80 px-4 py-6 lg:block">
+        <aside className="sticky top-12 hidden max-h-[calc(100svh-3rem)] w-60 shrink-0 self-start overflow-y-auto border-r border-zinc-800/80 px-4 py-6 lg:block">
           <SearchBox />
           <nav className="mt-8 space-y-6">
             {NAV.map((group) => (
