@@ -51,6 +51,19 @@ First three receipt hashes:
 
 Further receipt and signal hashes are stored in the run snapshot. Every signal hash verifies at `https://devnode.telegraphprotocol.com/engine/v1/signal/<hash>`. The in-app Verify button proxies that endpoint and shows the raw response unedited.
 
+## Production smoke test
+
+The deployed desk was run end to end on production on 1 December 2026.
+
+- Endpoint: `POST https://tawt-plum.vercel.app/api/runs`
+- Run: `dfa0ca3b-656b-4e1e-a97a-c4caf90c5200`
+- Duration: 44.6 seconds on a Vercel function with a 60 second limit
+- Paid calls: 14
+- Spend: $0.09 of a $0.50 budget
+- Composite signal: 50
+- Escalation: REJECT, counterparty registry returned not active
+- Status: HTTP 200, ndjson stream closed cleanly
+
 ## Run locally
 
 ```
