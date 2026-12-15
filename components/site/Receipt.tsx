@@ -19,8 +19,7 @@ function Rule() {
 
 /**
  * The receipt is the product in one object: every line is a purchased input,
- * and the tail is the decision. Numbers come from run 417431ea, see
- * docs/PROOF.md. Nothing here is illustrative.
+ * and the tail is the decision. The numbers are a recorded desk run.
  */
 export function Receipt() {
   return (

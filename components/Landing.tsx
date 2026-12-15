@@ -436,8 +436,7 @@ export default function Landing() {
               <p className="text-[11px] uppercase tracking-[0.14em] text-[#8f8a7f]">Source</p>
               <ul className="mt-3 space-y-2 text-[13.5px] text-[#c9c4b8]">
                 <li><a href="https://github.com/Logisite/tawt" className="hover:text-white">GitHub</a></li>
-                <li><a href="https://github.com/Logisite/tawt/blob/landing-motion/docs/PROOF.md" className="hover:text-white">Run proof</a></li>
-                <li><a href="https://github.com/Logisite/tawt/blob/landing-motion/LICENSE" className="hover:text-white">Licences</a></li>
+                <li><a href="https://github.com/Logisite/tawt/blob/landing-motion/LICENSE" className="hover:text-white">Licence</a></li>
               </ul>
             </div>
           </div>

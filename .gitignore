@@ -22,3 +22,6 @@ pnpm-debug.log*
 next-env.d.ts
 .vercel
 .env*
+
+# written by next dev
+AGENTS.md

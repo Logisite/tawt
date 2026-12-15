@@ -1,102 +1,84 @@
-# Tawt
+<h1 align="center">Tawt</h1>
 
-**Tawt buys physical trade intelligence through Telegraph, then returns a paper trade card with expected profit and loss, the exact cost of the intelligence, and a receipt behind every input.**
+<p align="center">
+  <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white" alt="Next.js 16"></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19"></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript"></a>
+  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+</p>
 
-One desk, one proposed trade, five connected modules. The buyer sees the decision, the evidence and the price of that evidence together.
+<p align="center">
+  A paper commodity desk that buys the intelligence behind a trade and shows a receipt for every input.
+</p>
 
-- Live site: https://tawt-plum.vercel.app
-- Public repo: https://github.com/Logisite/tawt
-- Live desk: https://tawt-plum.vercel.app/app
-- Docs: https://tawt-plum.vercel.app/docs
+## What it is
 
-- Hackathon: Telegraph Hackathon Season II
-- Track: Apps and Agents
-- Mission: 08, Commodities
-- Deadline: 1 December 2026, 23:59 UTC
-- Network: Ethereum Sepolia testnet, faucet USDC, paper positions only
+Tawt takes one proposed paper trade and returns one trade card. The card holds the decision, the expected profit and loss, the exact cost of the intelligence behind it, and the receipt for every field.
 
-## What the desk does
+The operator enters the trade: commodity, route, counterparty, volume, entry and expected exit. The desk plans the intelligence it needs, buys that intelligence through Telegraph under a hard budget, and scores the result.
 
-The operator submits a proposed paper trade: commodity, route, counterparty, volume, entry and expected exit. Tawt buys the inputs needed to judge it.
+Five modules feed the same ledger:
 
-- **Route and cargo:** port congestion, vessel telemetry, delay risk, route ETA, delivery windows.
-- **Weather and physical risk:** storm alerts, site imagery, air quality.
-- **Counterparty and compliance:** registry, sanctions, credit, reserve, invoice, purchase order and contract obligations.
-- **Price and spread:** observed price, financial data, gas price, FX, macro rate and a dollar check.
-- **Power and compute:** the hourly hash, lease or curtail allocation engine, now one module of the desk.
+| Module | What it buys |
+| --- | --- |
+| Route and cargo | Port congestion, vessel telemetry, delay risk, route ETA, delivery windows. |
+| Weather and physical risk | Storm alerts, site imagery, air quality. |
+| Counterparty and compliance | Registry, sanctions, credit, reserve, invoice, purchase order, contract terms. |
+| Price and spread | Observed price, financial data, gas price, FX, macro rate, a dollar check. |
+| Power and compute | Hourly hash, lease or curtailment allocation. |
 
-All five modules write to one ledger. The evidence engine turns their answers into a composite signal, expected profit and loss, total intelligence spend, profit and loss per dollar of intelligence, and an escalation decision. Missing fields stay NO QUOTE and are never invented.
+A field that no source can answer stays `NO QUOTE`. The desk does not fill a gap with a guess.
 
-## Proof of a real purchase
+## What a run returns
 
-Latest desk run: `417431ea-9eab-4c06-a832-6bc3e1f84b5`
+- A composite signal, scored from the module answers.
+- Expected profit and loss for the paper position.
+- Intelligence spend and the budget left.
+- Profit and loss per dollar of intelligence.
+- An escalation decision, `PROCEED` or `REJECT`, with the module that forced it.
+- A receipt hash per finding, verifiable through the Telegraph devnode.
 
-- Paid calls: 14
-- Signal hashes recorded: 7
-- Payment rows: 7
-- Intelligence spend: $0.07 of a $0.50 budget
-- Composite signal: 50
-- Expected paper profit and loss: $665,000
-- Profit and loss per intelligence dollar: $9,500,000
-- Escalation: REJECT because counterparty clearance failed
-- Modules with findings: route, weather, counterparty, price, power
+## Running it
 
-First three receipt hashes:
+Requirements: Node.js 20 or newer and pnpm.
 
-```
-0xddb5a62aa52dd1a56b4fecbc6ca6bcbf833eaf4eb4acb93b466d17ebfbf47a96
-0x08b1216990ce79953b3d71b3a33f51f681a754605334b5c5d8efdcdc7aa043a0
-0x90d31654e3261b5ad426d0537125d1ba6c3f5fbbf1668473365158b94c090a64
-```
-
-Further receipt and signal hashes are stored in the run snapshot. Every signal hash verifies at `https://devnode.telegraphprotocol.com/engine/v1/signal/<hash>`. The in-app Verify button proxies that endpoint and shows the raw response unedited.
-
-## Production smoke test
-
-The deployed desk was run end to end on production on 1 December 2026.
-
-- Endpoint: `POST https://tawt-plum.vercel.app/api/runs`
-- Run: `dfa0ca3b-656b-4e1e-a97a-c4caf90c5200`
-- Duration: 44.6 seconds on a Vercel function with a 60 second limit
-- Paid calls: 14
-- Spend: $0.09 of a $0.50 budget
-- Composite signal: 50
-- Escalation: REJECT, counterparty registry returned not active
-- Status: HTTP 200, ndjson stream closed cleanly
-
-## Run locally
-
-```
+```bash
 pnpm install
-cp .env.example .env.local     # put your Anjoman key in .env.local
+cp .env.example .env.local     # add a Telegraph API key
 pnpm dev
-# open http://localhost:3000/app
 ```
 
-The key is read only by server code. `.env.local` and the planning documents in `.plan/` are gitignored.
+The app runs on `http://localhost:3000`. The desk is at `/app`, the docs at `/docs`.
+
+`TELEGRAPH_API_KEY` is read by server code only and never reaches the browser.
 
 ## Checks
 
-```
-pnpm test        # 37 tests: decision math, desk planner, evidence, module contracts
+```bash
+pnpm test        # decision math, planner, evidence and module contracts
 pnpm typecheck
 pnpm build
 ```
 
-## Documents
+## API
 
-| File | What it covers |
+| Route | What it does |
 | --- | --- |
-| `docs/SUBMISSION.md` | Submission copy, links and disclosure |
-| `docs/PROOF.md` | The live run, receipt hashes and module state |
-| `/docs` | Product, desk modules, allocation math and receipts |
+| `POST /api/runs` | Start a run and stream its events as newline-delimited JSON. |
+| `GET /api/runs` | List runs held by the server. |
+| `GET /api/runs/[id]` | Read one run. |
+| `GET /api/verify` | Proxy a signal lookup to the Telegraph devnode. |
+| `GET /api/health` | Liveness check. |
 
-The deployed documentation site is the source of truth for product and engine behaviour.
+Runs are held in memory, so a restart clears them. Send a `clientRunId` to make a repeated request return the same run instead of buying again.
 
-## Demo
+## Limits
 
-`public/demo-desk.webm` is a 38 second recording of a live purchase and verification. The long purchase wait is cut from the recording. `public/receipts-loop.webm` is a 12 second muted loop of the receipt rail filling at 4x.
+- Paper positions only. The desk never dispatches, trades or moves funds.
+- Payments use test USDC on Ethereum Sepolia.
+- A run needs a live Telegraph key and a network connection; the desk cannot answer from cache.
 
-## Constraints
+## License
 
-Every displayed number traces to a Telegraph receipt. No synthetic prices, hashes or receipts. Positions are paper and spend is test USDC, stated in the app and the video. No dispatch, no trading, no shared code with the other submission.
+MIT. See [LICENSE](LICENSE).
