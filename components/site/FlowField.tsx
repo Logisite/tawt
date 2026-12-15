@@ -10,9 +10,7 @@ import { useEffect, useRef } from "react";
  * hidden, holds still under reduced motion, and leaves the CSS field
  * underneath visible if WebGL is unavailable.
  *
- * The shader and the low resolution canvas approach follow the Gloam
- * FlowField (MIT, see LICENSES/gloam-MIT.txt), adapted to Tawt's palette
- * and tokens. The site copy and layout are Tawt's.
+ * Colours, layout and copy are Tawt's own.
  */
 
 const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
